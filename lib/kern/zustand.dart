@@ -17,6 +17,10 @@ class Zustand {
 
   /// Orders of the market this player sees (open ones and its own), newest first.
   List<Map<String, dynamic>> markt = [];
+
+  /// The latest money bookings of the market (escrow, fee, payouts), newest first:
+  /// `{art, betrag, gebuehr, titel}`; `gebuehr` is the market's share of a payout (0 if unknown).
+  List<Map<String, dynamic>> buchungen = [];
   String fehler = '';
   double _spielSekunden = 0;
   DateTime? _uhrSeit;
@@ -39,6 +43,7 @@ class Zustand {
         }
       case 'geld_geaendert':
         _geld(n);
+        _buchung(n);
       case 'leben_geaendert':
         leben = karte(n['leben']);
       case 'handy_geaendert':
@@ -135,6 +140,46 @@ class Zustand {
       return '${modellName(m['modell'])} · ${m['farbe']}$huelle';
     }
     return '–';
+  }
+
+  /// Posting fee in CR, taken with the escrow and not refunded (`EINSTELL_GEBUEHR` of the game).
+  static const einstellGebuehr = 2;
+
+  /// Percent of a payout the market keeps, rounded down (`AUSZAHL_PROZENT` of the game).
+  static const auszahlProzent = 2;
+
+  /// What the contractor gets of [lohn] after the market's share.
+  static int nachGebuehr(int lohn) => lohn - lohn * auszahlProzent ~/ 100;
+
+  /// Remembers a market booking; `grund` is `<art>:<order id>`.
+  void _buchung(Map<String, dynamic> n) {
+    final grund = '${n['grund'] ?? ''}';
+    final i = grund.indexOf(':');
+    if (i < 0) return;
+    final art = grund.substring(0, i);
+    const arten = {'treuhand', 'marktgebuehr', 'auftrag', 'auftrag_geteilt'};
+    if (!arten.contains(art)) return;
+    final betrag = zahl(n['betrag']);
+    // The payout comes before the board without the order, so its pay is still known here.
+    final a = markt.where((a) => a['id'] == grund.substring(i + 1)).firstOrNull;
+    final lohn = zahl(a?['lohn']);
+    // Gross share before the fee: all of the pay, or the contractor's larger half of a split
+    // (the client's half comes back without a fee).
+    final brutto = switch (art) {
+      'auftrag' => lohn,
+      'auftrag_geteilt' when betrag == nachGebuehr(lohn - lohn ~/ 2) =>
+        lohn - lohn ~/ 2,
+      _ => betrag,
+    };
+    buchungen = [
+      {
+        'art': art,
+        'betrag': betrag,
+        'gebuehr': a != null && brutto > betrag ? brutto - betrag : 0,
+        'titel': a?['titel'] ?? '',
+      },
+      ...buchungen.take(9),
+    ];
   }
 
   void _geld(Map<String, dynamic> geld) {

@@ -69,6 +69,7 @@ class _AuftraegeState extends State<AuftraegeApp> {
                 style: const TextStyle(color: Neon.pink),
               ),
             ),
+          if (z.buchungen.isNotEmpty) _Buchung(z.buchungen.first),
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
             child: SegmentedButton<int>(
@@ -212,6 +213,8 @@ class _Karte extends StatelessWidget {
               if (a['nehmer'] != null)
                 '${context.t('für')} ${a['nehmer_name'] ?? a['nehmer']}',
               context.t('status_$status'),
+              if (a['von'] != ich)
+                '${context.t('Auszahlung')} ${Zustand.nachGebuehr(Zustand.zahl(a['lohn']))} CR',
               if (!rest.isNegative) '${context.t('noch')} ${_dauer(rest)}',
             ].join(' · '),
             style: Theme.of(context).textTheme.bodySmall,
@@ -236,6 +239,37 @@ class _Karte extends StatelessWidget {
   static String _dauer(Duration d) => d.inDays > 0
       ? '${d.inDays} d ${d.inHours % 24} h'
       : '${d.inHours} h ${d.inMinutes % 60} min';
+}
+
+/// The latest money booking of the market, with the fee it cost.
+class _Buchung extends StatelessWidget {
+  const _Buchung(this.b);
+  final Map<String, dynamic> b;
+
+  @override
+  Widget build(BuildContext context) {
+    final betrag = Zustand.zahl(b['betrag']);
+    final gebuehr = Zustand.zahl(b['gebuehr']);
+    final art = switch (b['art']) {
+      'treuhand' => 'Lohn zurückgelegt',
+      'marktgebuehr' => 'Einstellgebühr',
+      'auftrag_geteilt' => 'Geteilter Lohn',
+      _ => 'Auszahlung',
+    };
+    final titel = '${b['titel'] ?? ''}';
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+      child: Text(
+        [
+          '${context.t(art)}${titel.isEmpty ? '' : ' „$titel“'}: '
+              '${betrag > 0 ? '+' : ''}$betrag CR',
+          if (gebuehr > 0) '$gebuehr CR ${context.t('Marktgebühr')}',
+        ].join(' · '),
+        key: const Key('markt_buchung'),
+        style: TextStyle(color: betrag > 0 ? Neon.gruen : Neon.gelb),
+      ),
+    );
+  }
 }
 
 class _Formular extends StatefulWidget {
@@ -270,7 +304,9 @@ class _FormularState extends State<_Formular> {
   Widget build(BuildContext context) {
     final z = context.zustand;
     final lohn = int.tryParse(_lohn.text) ?? 0;
-    final ok = _titel.text.trim().isNotEmpty && lohn >= 1 && lohn <= z.bar;
+    const gebuehr = Zustand.einstellGebuehr;
+    final ok =
+        _titel.text.trim().isNotEmpty && lohn >= 1 && lohn + gebuehr <= z.bar;
     return Padding(
       padding: EdgeInsets.fromLTRB(
         16,
@@ -310,6 +346,17 @@ class _FormularState extends State<_Formular> {
                     '${context.t('Wird sofort aus deinem Bargeld treuhänderisch zurückgelegt')} (${z.bar} CR)',
               ),
               onChanged: (_) => setState(() {}),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              [
+                '${context.t('Kosten')}: ${lohn + gebuehr} CR '
+                    '($lohn CR ${context.t('Lohn')} + $gebuehr CR ${context.t('Einstellgebühr, nicht erstattet')})',
+                '${context.t('Auszahlung an den Auftragnehmer')}: ${Zustand.nachGebuehr(lohn)} CR '
+                    '(${Zustand.auszahlProzent} % ${context.t('Marktgebühr')})',
+              ].join('\n'),
+              key: const Key('auftrag_gebuehr'),
+              style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 8),
             Text(

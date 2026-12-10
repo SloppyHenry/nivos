@@ -49,6 +49,12 @@ void main() {
     await t.enterText(find.byKey(const Key('auftrag_titel')), 'Holz besorgen');
     await t.enterText(find.byKey(const Key('auftrag_lohn')), '40');
     await t.pump();
+    final gebuehr = t
+        .widget<Text>(find.byKey(const Key('auftrag_gebuehr')))
+        .data!;
+    expect(gebuehr, contains('42 CR'));
+    expect(gebuehr, contains('2 CR Einstellgebühr'));
+    expect(gebuehr, contains('Auftragnehmer: 40 CR'));
     await t.tap(find.byKey(const Key('auftrag_senden')));
     await t.pumpAndSettle();
     final m = ersatz.gesendet.last;
@@ -56,6 +62,19 @@ void main() {
     expect(
       [m['titel'], m['art'], m['lohn'], m['tage']],
       ['Holz besorgen', 'sonstiges', 40, 3],
+    );
+    // A payout of the taken order a1 (pay 80) shows the market's 2 %.
+    ersatz.nachricht({
+      'typ': 'geld_geaendert',
+      'bar': 278.0,
+      'konto': 50.0,
+      'betrag': 79,
+      'grund': 'auftrag:a1',
+    });
+    await ruhig(t);
+    expect(
+      find.text('Auszahlung „Dach bauen a1“: +79 CR · 1 CR Marktgebühr'),
+      findsOneWidget,
     );
     await beenden(t, nivos);
   });
