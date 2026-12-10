@@ -13,6 +13,8 @@ import 'package:nivos/kern/nivos.dart';
 import 'package:nivos/kern/tresor.dart';
 
 import 'hilfe/ersatz.dart';
+import 'mobil_test.dart'
+    show eauto, gebaeudeBild, mitAuto, routeBild, stadtplanBild;
 
 const ziel = String.fromEnvironment('BILDER');
 const fonts = String.fromEnvironment('FONTS');
@@ -167,6 +169,27 @@ void main() {
     await tippen('app_kamera');
     await tippen('zelle_verliebt');
     await bild('8_kamera');
+    await tippen('zurueck');
+    await mitAuto(ersatz, eauto(wh: 13200, x: 104, z: 20));
+    ersatz.nachricht(stadtplanBild());
+    ersatz.nachricht({
+      'typ': 'ort',
+      'anfrage_id': 9,
+      'ort': {'x': 30.0, 'z': -120.0, 'yaw': 0.0, 'modus': 1},
+    });
+    await ruhig();
+    await tippen('app_eauto');
+    await bild('12_eauto');
+    await tippen('zurueck');
+    await tippen('app_laden');
+    await bild('13_laden');
+    await tippen('zurueck');
+    await tippen('app_navi');
+    ersatz.nachricht(routeBild());
+    await ruhig();
+    ersatz.nachricht(gebaeudeBild());
+    await ruhig();
+    await bild('14_navi');
     await t.pumpWidget(const SizedBox());
     nivos.dispose();
   });
