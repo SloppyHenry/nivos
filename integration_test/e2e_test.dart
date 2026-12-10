@@ -121,12 +121,18 @@ void main() {
       'tage': 2,
     });
     await warte(tester, 'order', () => nivos.zustand.markt.length == 1);
-    await warte(tester, 'escrow', () => nivos.zustand.bar == 150);
+    // Pay into escrow plus the 2 CR posting fee, which is not refunded.
+    await warte(tester, 'escrow', () => nivos.zustand.bar == 148);
+    await warte(
+      tester,
+      'fee booking',
+      () => nivos.zustand.buchungen.any((b) => b['art'] == 'marktgebuehr'),
+    );
     final id = '${nivos.zustand.markt.first['id']}';
     await tippen(tester, 'reiter_2');
     await tippen(tester, 'zurueckziehen_$id');
     await warte(tester, 'withdrawn', () => nivos.zustand.markt.isEmpty);
-    await warte(tester, 'refund', () => nivos.zustand.bar == 180);
+    await warte(tester, 'refund', () => nivos.zustand.bar == 178);
     debugPrint(
       'E2E APP Auftrag $id eingestellt und zurückgezogen, ${nivos.zustand.bar} CR',
     );
