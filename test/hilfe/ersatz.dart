@@ -63,6 +63,9 @@ Map<String, dynamic> leben({Map<String, dynamic>? schicht}) => {
     {'id': 'wg', 'typ': 'WG-Zimmer', 'x': 900.0, 'z': 1200.0},
   ],
   'fahrzeuge': [],
+  'inventar': [
+    {'id': 'pommes', 'anzahl': 3.0, 'name': 'Pommes-Tüte'},
+  ],
   'kontakte': [
     {
       'id': 'npc:tierarzt',

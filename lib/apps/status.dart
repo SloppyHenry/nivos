@@ -6,7 +6,7 @@ import '../kern/zustand.dart';
 import '../os/thema.dart';
 import '../os/umgebung.dart';
 
-/// Money, reputation, shift, property and the character's phone.
+/// Money, reputation, shift, property, carried items and the character's phone.
 class StatusApp extends StatelessWidget {
   const StatusApp({super.key});
 
@@ -19,6 +19,7 @@ class StatusApp extends StatelessWidget {
       ...Zustand.liste(z.leben['immobilien']),
       ...Zustand.liste(z.leben['fahrzeuge']),
     ];
+    final inventar = Zustand.liste(z.leben['inventar']);
     final aktiv = z.handys
         .where((g) => g['id'] == z.leben['aktives_handy'])
         .firstOrNull;
@@ -67,6 +68,22 @@ class StatusApp extends StatelessWidget {
                 ),
               ),
             ),
+          ),
+        ListTile(title: Text(context.t('Inventar'))),
+        if (inventar.isEmpty)
+          ListTile(
+            key: const Key('inventar_leer'),
+            dense: true,
+            title: Text(context.t('Nichts')),
+          ),
+        for (final g in inventar)
+          ListTile(
+            key: Key('inventar_${g['id']}'),
+            dense: true,
+            leading: const Icon(Icons.backpack_outlined),
+            // Unknown ids (newer game data) show the id instead of a name.
+            title: Text('${g['name'] ?? g['id']}'),
+            trailing: Text('× ${Zustand.zahl(g['anzahl'])}'),
           ),
         zeile('Gerät', z.geraet, 'geraet'),
         for (final g in z.handys)

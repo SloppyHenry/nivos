@@ -75,6 +75,7 @@ const _en = {
   'Keine': 'None',
   'Besitz': 'Property',
   'Nichts': 'Nothing',
+  'Inventar': 'Inventory',
   'Gerät': 'Device',
   'Hülle': 'Case',
   'Ohne Hülle': 'No case',
