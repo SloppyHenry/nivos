@@ -1,0 +1,100 @@
+import 'dart:math';
+
+import 'package:flutter/material.dart';
+
+import '../kern/zustand.dart';
+import '../os/thema.dart';
+import '../os/umgebung.dart';
+
+/// Money, reputation, shift, property and the character's phone.
+class StatusApp extends StatelessWidget {
+  const StatusApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final n = context.nivos;
+    final z = n.zustand;
+    final schicht = z.schicht(n.jetzt());
+    final besitz = [
+      ...Zustand.liste(z.leben['immobilien']),
+      ...Zustand.liste(z.leben['fahrzeuge']),
+    ];
+    final aktiv = z.handys
+        .where((g) => g['id'] == z.leben['aktives_handy'])
+        .firstOrNull;
+    final huelle = Zustand.karte(aktiv?['huelle']);
+    void geraet(String aktion, Object? id, [Object? h = '']) => n.anfragen(
+      'geraet_aendern',
+      {'aktion': aktion, 'geraet': id, 'huelle': h},
+    );
+    ListTile zeile(String titel, String text, String key) => ListTile(
+      title: Text(context.t(titel)),
+      subtitle: Text(text, key: Key(key)),
+    );
+    return ListView(
+      children: [
+        if (z.fehler.isNotEmpty) ListTile(title: Text(z.fehler)),
+        zeile(
+          'Geld',
+          '${z.bar} CR ${context.t('bar')} · ${z.konto} CR ${context.t('Konto_Geld')}',
+          'geld',
+        ),
+        zeile(
+          'Ruf',
+          '${context.t('Ansehen')} ${z.ansehen} · ${context.t('Straße')} ${z.strassenruf}',
+          'ruf',
+        ),
+        zeile(
+          'Schicht',
+          schicht == null
+              ? context.t('Keine')
+              : '${schicht.$1} ${context.t('noch')} ${schicht.$2 ~/ 60}:${(schicht.$2 % 60).toString().padLeft(2, '0')}',
+          'schicht',
+        ),
+        ListTile(title: Text(context.t('Besitz'))),
+        if (besitz.isEmpty)
+          ListTile(dense: true, title: Text(context.t('Nichts'))),
+        for (final b in besitz)
+          ListTile(
+            dense: true,
+            title: Text('${b['typ']}'),
+            // Distance from the middle of the map.
+            subtitle: Text(
+              context.strecke(
+                sqrt(
+                  pow((b['x'] as num? ?? 0).toDouble(), 2) +
+                      pow((b['z'] as num? ?? 0).toDouble(), 2),
+                ),
+              ),
+            ),
+          ),
+        zeile('Gerät', z.geraet, 'geraet'),
+        for (final g in z.handys)
+          ListTile(
+            key: Key('handy_${g['id']}'),
+            dense: true,
+            leading: Icon(Icons.smartphone, color: farbe(g['farbe'])),
+            title: Text(Zustand.modellName(g['modell'])),
+            trailing: g['id'] == z.leben['aktives_handy']
+                ? const Icon(Icons.check)
+                : null,
+            onTap: () => geraet('waehlen', g['id']),
+          ),
+        if (aktiv != null && huelle.isNotEmpty)
+          ListTile(
+            title: Text(context.t('Ohne Hülle')),
+            onTap: () => geraet('huelle', aktiv['id']),
+          ),
+        for (final h in z.huellen)
+          ListTile(
+            dense: true,
+            leading: Icon(Icons.style, color: farbe(h['farbe'])),
+            title: Text('${context.t('Hülle')} ${h['muster']}'),
+            onTap: aktiv == null
+                ? null
+                : () => geraet('huelle', aktiv['id'], h['id']),
+          ),
+      ],
+    );
+  }
+}
