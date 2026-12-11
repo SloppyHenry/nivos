@@ -33,3 +33,13 @@ server's `handy.anordnung`: grid entries, the marker `_dock`, then the dock; wid
 (`lib/os/anordnung.dart`). Settings are split into sub-pages; Apps → an app → Uninstall.
 Screenshots: `flutter test test/bilder_test.dart --dart-define=BILDER=<dir>
 --dart-define=FONTS=<flutter>/bin/cache/artifacts/material_fonts`.
+
+## Phase 4: E-Auto, Laden, Navi
+
+Three apps for the electric car (docs/concepts/PHASE4_MOBIL.md in the game repository):
+**E-Auto** shows battery, range, where the car stands and the running charge; **Laden** lists the
+charging stations nearest to the car, starts charging where it stands and guides to the others;
+**Navi** draws the city map (`stadtplan`) with you (`ort`, every 3 s), the car, the stations and the
+route, and sets a goal by tapping the map or a shortcut. The server computes the route and shows it
+in the game too. Charging progress between server messages is estimated from the tariff (display
+only).

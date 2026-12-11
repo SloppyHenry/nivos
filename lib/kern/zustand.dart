@@ -21,6 +21,32 @@ class Zustand {
   /// The latest money bookings of the market (escrow, fee, payouts), newest first:
   /// `{art, betrag, gebuehr, titel}`; `gebuehr` is the market's share of a payout (0 if unknown).
   List<Map<String, dynamic>> buchungen = [];
+
+  /// City map from `stadtplan`: `{strassen, grenzen, saeulen, tarif}`; empty until asked for.
+  Map<String, dynamic> plan = {};
+
+  /// Buildings of the 3D map by part number (`gebaeude`), loaded one after another.
+  Map<int, List<Map<String, dynamic>>> gebaeudeTeile = {};
+
+  /// Number of building parts the server has, from the plan.
+  int get gebaeudeAnzahlTeile => zahl(plan['gebaeude_teile']);
+
+  /// The next part to ask for, null once all are there.
+  int? get naechsterGebaeudeTeil {
+    for (var i = 0; i < gebaeudeAnzahlTeile; i++) {
+      if (!gebaeudeTeile.containsKey(i)) return i;
+    }
+    return null;
+  }
+
+  /// Own last position `{x, z, yaw, modus}` from `ort`; empty if unknown.
+  Map<String, dynamic> ort = {};
+
+  /// The route `{ziel, punkte, meter}`; empty without a goal.
+  Map<String, dynamic> navi = {};
+
+  /// The goal that was reached last (shown once), empty otherwise.
+  Map<String, dynamic> angekommen = {};
   String fehler = '';
   double _spielSekunden = 0;
   DateTime? _uhrSeit;
@@ -36,6 +62,11 @@ class Zustand {
         _geld(karte(z['geld']));
         if (z['leben'] is Map) leben = karte(z['leben']);
         if (z['handy'] is Map) handy = karte(z['handy']);
+        // The running route, so an app opened later shows the same as the game.
+        if (z['navi'] is Map) {
+          final r = karte(z['navi']);
+          navi = r['punkte'] is List ? r : {};
+        }
         if (z['uhr'] is Map) {
           _spielSekunden = (karte(z['uhr'])['sekunden'] as num? ?? 0)
               .toDouble();
@@ -69,6 +100,21 @@ class Zustand {
         }
       case 'markt_stand':
         markt = liste(n['auftraege']);
+      case 'stadtplan':
+        plan = karte(n['plan']);
+        gebaeudeTeile = {};
+      case 'gebaeude':
+        final t = karte(n['teil']);
+        gebaeudeTeile = {
+          ...gebaeudeTeile,
+          zahl(t['teil']): liste(t['gebaeude']),
+        };
+      case 'ort':
+        ort = karte(n['ort']);
+      case 'navi_route':
+        final r = karte(n['navi']);
+        navi = r['punkte'] is List ? r : {};
+        angekommen = r['angekommen'] == 1 ? karte(r['ziel']) : {};
       case 'fehler':
         fehler = '${n['text']}';
         return true;
@@ -77,6 +123,37 @@ class Zustand {
     }
     fehler = '';
     return true;
+  }
+
+  /// The electric car, empty without one.
+  Map<String, dynamic> get auto =>
+      liste(leben['fahrzeuge']).where((f) => f['typ'] == 'eauto').firstOrNull ??
+      {};
+
+  Map<String, dynamic> get ladung => karte(leben['ladung']);
+  Map<String, dynamic> get tarif => karte(plan['tarif']);
+  List<Map<String, dynamic>> get saeulen => liste(plan['saeulen']);
+
+  /// Charge in Wh as it is now by this device's clock while charging (display only; the server
+  /// settles), otherwise as stored.
+  int whJetzt(DateTime jetzt) {
+    final wh = zahl(auto['wh']);
+    final l = ladung;
+    if (l.isEmpty) return wh;
+    final leistung = zahl(tarif['leistung_wh_s']);
+    final dauer = jetzt.millisecondsSinceEpoch ~/ 1000 - zahl(l['start']);
+    final geschaetzt = zahl(l['wh_start']) + leistung * (dauer < 0 ? 0 : dauer);
+    final ziel = zahl(l['wh_ziel']);
+    return [
+      wh,
+      geschaetzt < ziel ? geschaetzt : ziel,
+    ].reduce((a, b) => a > b ? a : b);
+  }
+
+  /// Price in CR for [wh] at the station tariff, rounded up as the server does.
+  int preis(int wh) {
+    final zehntel = zahl(tarif['preis_zehntel_kwh']);
+    return (wh * zehntel + 9999) ~/ 10000;
   }
 
   int get ansehen => zahl(karte(leben['ruf'])['ansehen']);

@@ -4,9 +4,9 @@
 #   tools/e2e.sh <work dir>
 set -euo pipefail
 APP="$(cd "$(dirname "$0")/.." && pwd)"
-SPIEL="${SPIEL:-$APP/../wt-nivos2-game}"
-SERVER="${SERVER:-$APP/../wt-nivos2-server}"
-KOORD="${KOORD:-$APP/../wt-nivos2-koordinator}"
+SPIEL="${SPIEL:-$APP/../nivo-city}"
+SERVER="${SERVER:-$APP/../nivo-city-server}"
+KOORD="${KOORD:-$APP/../nivo-city-coordinator}"
 W="${1:?work dir}"
 rm -rf "$W" && mkdir -p "$W"/{home,koord,npv}
 export LANG=en_US.UTF-8
@@ -75,4 +75,7 @@ touch "$W/fertig"
 sed -n 's/^.*E2E BILD //p' "$W/app.log" | head -1 | base64 -d >"$W/app.png" || true
 grep -E "E2E APP|All tests passed|Some tests failed|Timeout" "$W/app.log"
 grep -E "^PC " "$W/pc.log"
+# The route set in the app reached the game too, and so did clearing it.
+grep -q "^PC Navi E2E Ziel" "$W/pc.log" || { echo "PC hat die Route nicht bekommen"; RC=1; }
+grep -q "^PC Navi leer" "$W/pc.log" || { echo "PC hat das Löschen nicht bekommen"; RC=1; }
 exit $RC

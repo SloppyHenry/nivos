@@ -136,6 +136,46 @@ void main() {
     debugPrint(
       'E2E APP Auftrag $id eingestellt und zurückgezogen, ${nivos.zustand.bar} CR',
     );
+    // Navigation over the dedicated server: the app sets a goal, gets the route with
+    // turn-by-turn steps (the PC client must get the same route), then clears it.
+    nivos.anfragen('stadtplan_holen');
+    nivos.anfragen('ort_holen');
+    await warte(tester, 'city plan', () => nivos.zustand.plan.isNotEmpty);
+    await warte(tester, 'place', () => nivos.zustand.ort['x'] is num);
+    final ort = nivos.zustand.ort;
+    final ox = (ort['x'] as num).toDouble(), oz = (ort['z'] as num).toDouble();
+    final kandidaten = <List<double>>[];
+    for (final s in nivos.zustand.plan['strassen'] as List) {
+      if ((s['k'] as num) > 3) continue;
+      for (final q in s['p'] as List) {
+        final x = (q[0] as num).toDouble(), z = (q[1] as num).toDouble();
+        final d = (x - ox) * (x - ox) + (z - oz) * (z - oz);
+        if (d > 150 * 150 && d < 500 * 500) kandidaten.add([x, z]);
+      }
+    }
+    expect(kandidaten, isNotEmpty);
+    for (final k in kandidaten.take(5)) {
+      nivos.anfragen('navi_ziel', {'x': k[0], 'z': k[1], 'name': 'E2E Ziel'});
+      final ende = DateTime.now().add(const Duration(seconds: 10));
+      while (nivos.zustand.navi.isEmpty && DateTime.now().isBefore(ende)) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      if (nivos.zustand.navi.isNotEmpty) break;
+    }
+    final navi = nivos.zustand.navi;
+    expect(navi['punkte'], isA<List>());
+    expect((navi['schritte'] as List).last['art'], 'ziel');
+    expect(navi['sekunden'], greaterThan(0));
+    debugPrint(
+      'E2E APP Navi ${navi['meter']} m, ${navi['sekunden']} s, '
+      '${(navi['schritte'] as List).map((s) => s['art']).join(',')}',
+    );
+    await tippen(tester, 'zurueck');
+    await tippen(tester, 'app_navi');
+    await warte(tester, 'navi step', () => da('navi_schritt'));
+    nivos.anfragen('navi_ziel', {'loeschen': 1});
+    await warte(tester, 'route cleared', () => nivos.zustand.navi.isEmpty);
+    debugPrint('E2E APP Navi gelöscht');
     await nivos.abmelden();
     await warte(tester, 'logout', () => nivos.sitzung == null);
     await Future<void>.delayed(const Duration(seconds: 1));

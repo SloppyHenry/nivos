@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../apps/auftraege.dart';
+import '../apps/eauto.dart';
 import '../apps/einstellungen.dart';
 import '../apps/extras.dart';
 import '../apps/jobs.dart';
 import '../apps/kamera.dart';
 import '../apps/kontakte.dart';
+import '../apps/laden.dart';
 import '../apps/nachrichten.dart';
+import '../apps/navi.dart';
 import '../apps/status.dart';
 import '../apps/store.dart';
 import 'thema.dart';
@@ -63,6 +66,24 @@ final Map<String, AppEintrag> apps = {
     Icons.assignment,
     Neon.gruen,
     () => const AuftraegeApp(),
+  ),
+  'eauto': AppEintrag(
+    'E-Auto',
+    Icons.electric_car,
+    Neon.cyan,
+    () => const EAutoApp(),
+  ),
+  'laden': AppEintrag(
+    'Laden',
+    Icons.ev_station,
+    Neon.gruen,
+    () => const LadenApp(),
+  ),
+  'navi': AppEintrag(
+    'Navi',
+    Icons.navigation,
+    Neon.pink,
+    () => const NaviApp(),
   ),
   'rechner': AppEintrag(
     'Rechner',
