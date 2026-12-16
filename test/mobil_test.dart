@@ -179,6 +179,7 @@ Future<void> mitAuto(Ersatz ersatz, Map<String, dynamic> auto) async {
         'eauto',
         'laden',
         'navi',
+        'taxi',
       ],
     }),
   });
@@ -377,6 +378,49 @@ void main() {
     expect(ersatz.gesendet.last['loeschen'], 1);
     await t.pump(const Duration(seconds: 4));
     expect(ersatz.gesendet.last['typ'], 'ort_holen');
+    await beenden(t, nivos);
+  });
+
+  testWidgets('taxi: price to a goal, order, paid', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitAuto(ersatz, eauto());
+    await ruhig(t);
+    await oeffnen(t, 'taxi');
+    await t.tap(find.byKey(const Key('taxi_ziel_heim_wg')));
+    await ruhig(t);
+    final frage = ersatz.gesendet.last;
+    expect(
+      [frage['typ'], frage['x'], frage['z']],
+      ['taxi_angebot', 900.0, 1200.0],
+    );
+    ersatz.nachricht({
+      'typ': 'taxi_preis',
+      'anfrage_id': frage['anfrage_id'],
+      'angebot': {
+        'meter': 1500,
+        'preis': 23,
+        'ziel': {'x': 900.0, 'z': 1200.0},
+      },
+    });
+    await ruhig(t);
+    expect(find.text('Bestellen · 23 CR'), findsOneWidget);
+    await t.tap(find.byKey(const Key('taxi_bestellen')));
+    final bestellt = ersatz.gesendet.last;
+    expect([bestellt['typ'], bestellt['name']], ['taxi_fahrt', 'WG-Zimmer']);
+    ersatz.nachricht({
+      'typ': 'taxi_los',
+      'fahrt': {
+        'meter': 1500,
+        'preis': 23,
+        'punkte': [
+          [0, 0],
+        ],
+        'ziel': {'x': 900.0, 'z': 1200.0, 'name': 'WG-Zimmer'},
+      },
+    });
+    await ruhig(t);
+    expect(find.byKey(const Key('taxi_bezahlt')), findsOneWidget);
+    expect(find.byKey(const Key('taxi_angebot')), findsNothing);
     await beenden(t, nivos);
   });
 }

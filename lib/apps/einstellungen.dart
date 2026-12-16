@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../os/register.dart';
+import '../scanner_ansicht.dart';
 import '../os/symbole.dart';
 import '../os/thema.dart';
 import '../os/umgebung.dart';
@@ -412,6 +413,18 @@ class _Unterseite extends StatelessWidget {
             onChanged: n.sperrbildschirmSetzen,
           ),
         ]),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
+          child: OutlinedButton.icon(
+            key: const Key('koppeln'),
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () async {
+              final link = await ScannerAnsicht.oeffnen(context);
+              if (link != null) await n.koppeln(link);
+            },
+            label: Text(context.t('Mit Spiel am Computer koppeln')),
+          ),
+        ),
         Padding(
           padding: const EdgeInsets.all(14),
           child: FilledButton(

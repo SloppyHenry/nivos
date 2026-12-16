@@ -36,6 +36,10 @@ class Sitzung {
   final String serverName;
   final String serverPasswort;
 
+  /// Paired with a game on a computer by its QR code (`nivo://handy/…`): no account, no
+  /// tokens; the code itself is the key.
+  bool get lokal => istKopplung(code);
+
   Sitzung mit(String neuesToken) => Sitzung(
     code: code,
     name: name,
@@ -56,7 +60,8 @@ class Sitzung {
 
   static Sitzung? aus(Map<String, dynamic> m) {
     final code = m['code'], token = m['token'];
-    if (code is! String || token is! String || token.isEmpty) return null;
+    if (code is! String || token is! String) return null;
+    if (token.isEmpty && !istKopplung(code)) return null;
     return Sitzung(
       code: code,
       token: token,
@@ -67,6 +72,15 @@ class Sitzung {
     );
   }
 }
+
+/// Prefix of the pairing QR code a local game shows in its settings.
+const kopplungPraefix = 'nivo://handy/';
+
+bool istKopplung(String text) =>
+    text.trim().toLowerCase().startsWith(kopplungPraefix);
+
+/// Server name shown for a paired local game.
+const lokalesSpiel = 'Lokales Spiel';
 
 /// The way to coordinator and server; tests bring their own.
 abstract class Leitung {
@@ -98,6 +112,19 @@ const relay = String.fromEnvironment(
 class RustLeitung implements Leitung {
   @override
   Future<Sitzung> anmelden(Zugang zugang) async {
+    if (istKopplung(zugang.code)) {
+      // Checks the code only; the game itself answers when connecting.
+      await rust.aufloesen(
+        eingabe: zugang.code.trim(),
+        koordinator: koordinator,
+      );
+      return Sitzung(
+        code: zugang.code.trim(),
+        name: '',
+        token: '',
+        serverName: lokalesSpiel,
+      );
+    }
     final ziel = jsonDecode(
       await rust.aufloesen(eingabe: zugang.code, koordinator: koordinator),
     );
@@ -119,7 +146,10 @@ class RustLeitung implements Leitung {
   }
 
   @override
-  Future<String> erneuern(Sitzung sitzung) => sitzung.geraetToken.isEmpty
+  Future<String> erneuern(Sitzung sitzung) async =>
+      sitzung.lokal ? sitzung.token : await _erneuern(sitzung);
+
+  Future<String> _erneuern(Sitzung sitzung) => sitzung.geraetToken.isEmpty
       ? konto.erneuern(koordinator: koordinator, token: sitzung.token)
       : konto.tokenFuerGeraet(
           koordinator: koordinator,
@@ -128,7 +158,7 @@ class RustLeitung implements Leitung {
 
   @override
   Future<void> vergessen(Sitzung sitzung) async {
-    if (sitzung.geraetToken.isEmpty) return;
+    if (sitzung.lokal || sitzung.geraetToken.isEmpty) return;
     await konto.geraetAbmelden(
       koordinator: koordinator,
       geraetToken: sitzung.geraetToken,

@@ -1,3 +1,4 @@
+import 'package:app_links/app_links.dart';
 import 'package:flutter/material.dart';
 
 import 'app.dart';
@@ -10,10 +11,21 @@ import 'src/rust/frb_generated.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
-  runApp(
-    NivosApp(
-      nivos: Nivos(RustLeitung(), SichererTresor()),
-      mimik: KameraMimik(),
-    ),
-  );
+  final nivos = Nivos(RustLeitung(), SichererTresor());
+  runApp(NivosApp(nivos: nivos, mimik: KameraMimik()));
+  _kopplungsLinks(nivos);
+}
+
+/// The phone's own camera opens `nivo://handy/…` (pairing QR code of a game) in this app.
+void _kopplungsLinks(Nivos nivos) {
+  void oeffnen(Uri uri) {
+    final text = uri.toString();
+    if (istKopplung(text) && nivos.sitzung?.code != text) nivos.koppeln(text);
+  }
+
+  final links = AppLinks();
+  links.getInitialLink().then((u) {
+    if (u != null) oeffnen(u);
+  }, onError: (Object _) {});
+  links.uriLinkStream.listen(oeffnen, onError: (Object _) {});
 }

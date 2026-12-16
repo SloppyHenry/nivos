@@ -69,6 +69,7 @@ class _NivosAppState extends State<NivosApp> with WidgetsBindingObserver {
               ? const Shell()
               : LoginAnsicht(
                   verbinden: n.anmelden,
+                  koppeln: n.koppeln,
                   wartet: n.wartet,
                   meldung: n.meldung,
                 ),

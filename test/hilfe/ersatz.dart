@@ -17,6 +17,14 @@ class Ersatz implements Leitung {
   @override
   Future<Sitzung> anmelden(Zugang z) async {
     zugang = z;
+    if (istKopplung(z.code)) {
+      return Sitzung(
+        code: z.code,
+        name: '',
+        token: '',
+        serverName: lokalesSpiel,
+      );
+    }
     return Sitzung(
       code: 'NIVO-2345-6789',
       name: 'anna',
