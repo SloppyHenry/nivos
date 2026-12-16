@@ -13,6 +13,13 @@ flutter run -d macos
 For a local coordinator add `--dart-define=NIVO_KOORDINATOR=http://127.0.0.1:24570
 --dart-define=NIVO_RELAY=aus`.
 
+A game on a computer (single player or hosting) needs no server: Settings → "Handy-App" in the
+game shows a pairing QR code; scan it on the login screen ("Code aus dem Spiel scannen"), in
+Settings → Konto, with the phone camera (opens `nivo://handy/…` in the app) or paste the link
+into the code field. The link is kept as the session (`lib/kern/leitung.dart`, `Sitzung.lokal`).
+Live check against a running game: `NIVO_KOPPLUNG=<link> cargo test -- --ignored kopplung_echt`
+in `rust/`.
+
 Checks: `flutter analyze`, `flutter test`, `cargo test` in `rust/`. After changing `rust/src/api/`
 run `flutter_rust_bridge_codegen generate`.
 

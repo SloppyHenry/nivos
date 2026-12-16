@@ -61,6 +61,7 @@ const _en = {
   'Ruf sichtbar': 'Show reputation',
   'Konto': 'Account',
   'Abmelden': 'Log out',
+  'Mit Spiel am Computer koppeln': 'Pair with a game on a computer',
   'Info': 'About',
   'Sperrbildschirm (dieses Gerät)': 'Lock screen (this device)',
   'Installieren': 'Install',

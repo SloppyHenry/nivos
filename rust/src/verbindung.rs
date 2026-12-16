@@ -15,6 +15,7 @@ use tokio::sync::mpsc;
 use crate::fern::aufloesen::{adresse, fragen, lesen as ziel_lesen};
 use crate::fern::id::id_text;
 use crate::fern::rahmen::{json_lesen, json_schreiben, lesen, schreiben, ALPN};
+use crate::kopplung;
 
 const PING_TAKT: Duration = Duration::from_secs(25);
 
@@ -40,6 +41,10 @@ pub struct Wahl {
 
 /// Invite code, link or ID → (server ID, coordinator's info).
 pub async fn aufloesen(eingabe: &str, koordinator: &str) -> Result<(String, Value), String> {
+    if kopplung::ist_kopplung(eingabe) {
+        let k = kopplung::lesen(eingabe).ok_or("Kopplungscode unvollständig")?;
+        return Ok((id_text(&k.id), serde_json::json!({"lokal": true})));
+    }
     let ziel = ziel_lesen(eingabe).ok_or("Weder Code noch Server-ID")?;
     let (id, info) = fragen(koordinator, &ziel).await?;
     Ok((id_text(&id), info))
@@ -74,6 +79,9 @@ pub async fn lauf(
 type Offen = (Endpoint, Connection, SendStream, RecvStream, Value);
 
 async fn verbinden(w: &Wahl) -> Result<Offen, String> {
+    if kopplung::ist_kopplung(&w.eingabe) {
+        return koppeln(w).await;
+    }
     let ziel = ziel_lesen(&w.eingabe).ok_or("Weder Code noch Server-ID")?;
     let (id, info) = fragen(&w.koordinator, &ziel).await?;
     let relay = info["relay"]
@@ -94,6 +102,26 @@ async fn verbinden(w: &Wahl) -> Result<Offen, String> {
     let zugang = json!({"typ": "zugang", "passwort": w.passwort, "token": ""});
     strom(&conn, &zugang).await?;
     let (s, r, hallo) = strom(&conn, &json!({"typ": "companion", "token": w.token})).await?;
+    Ok((ep, conn, s, r, hallo))
+}
+
+/// Local game by pairing code: one stream with the key, no access step, no coordinator.
+async fn koppeln(w: &Wahl) -> Result<Offen, String> {
+    let k = kopplung::lesen(&w.eingabe).ok_or("Kopplungscode unvollständig")?;
+    let ep = Endpoint::builder(presets::Minimal)
+        .relay_mode(relay_modus(k.relay_oder(&w.relay)))
+        .bind()
+        .await
+        .map_err(|e| format!("Netz: {e}"))?;
+    let conn = tokio::time::timeout(
+        Duration::from_secs(20),
+        ep.connect(k.adresse(&w.relay), ALPN),
+    )
+    .await
+    .map_err(|_| "Spiel antwortet nicht (läuft es noch?)".to_string())?
+    .map_err(|e| format!("Spiel nicht erreicht: {e}"))?;
+    let kopf = json!({"typ": "handy", "schluessel": k.schluessel});
+    let (s, r, hallo) = strom(&conn, &kopf).await?;
     Ok((ep, conn, s, r, hallo))
 }
 
@@ -199,5 +227,36 @@ mod tests {
     #[tokio::test]
     async fn unsinn_als_code() {
         assert!(aufloesen("kein code", "aus").await.is_err());
+    }
+}
+
+/// By hand against a running game: `NIVO_KOPPLUNG=<link> cargo test -- --ignored kopplung_echt`.
+#[cfg(test)]
+mod echt {
+    use super::*;
+
+    #[tokio::test]
+    #[ignore = "braucht ein laufendes Spiel"]
+    async fn kopplung_echt() {
+        let link = std::env::var("NIVO_KOPPLUNG").expect("NIVO_KOPPLUNG");
+        let w = Wahl {
+            eingabe: link,
+            relay: "aus".into(),
+            ..Default::default()
+        };
+        let (_tx, rx) = mpsc::unbounded_channel();
+        let gesehen = std::sync::Arc::new(std::sync::Mutex::new(Vec::<Value>::new()));
+        let g = gesehen.clone();
+        let lauf = tokio::spawn(lauf(w, rx, move |v| {
+            g.lock().unwrap().push(v);
+            true
+        }));
+        tokio::time::sleep(Duration::from_secs(6)).await;
+        lauf.abort();
+        let v = gesehen.lock().unwrap().clone();
+        println!("{v:#?}");
+        assert_eq!(v[0]["art"], "offen");
+        assert_eq!(v[0]["konto"], "lokal");
+        assert!(v.iter().any(|e| e["nachricht"]["typ"] == "zustand"));
     }
 }

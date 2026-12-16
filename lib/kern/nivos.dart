@@ -13,6 +13,9 @@ const statusTakt = Duration(seconds: 10);
 /// Tokens live one hour; renewed well before that.
 const erneuerTakt = Duration(minutes: 20);
 
+/// Start of the game's answer to an outdated pairing key.
+const kopplungUngueltig = 'Kopplung ungültig';
+
 /// Waiting time before reconnect attempt [versuch] (0, 1, 2 …).
 Duration wartezeit(int versuch) =>
     Duration(seconds: versuch >= 6 ? 60 : 1 << versuch);
@@ -81,6 +84,13 @@ class Nivos extends ChangeNotifier {
       meldung = '$e';
       notifyListeners();
     }
+  }
+
+  /// Signs in to a local game by its pairing code (QR in the game's settings); an
+  /// existing login is replaced.
+  Future<void> koppeln(String link) async {
+    if (sitzung != null) await abmelden();
+    await anmelden(Zugang(code: link.trim(), name: '', passwort: ''));
   }
 
   /// Forgets the saved login on this device.
@@ -161,7 +171,7 @@ class Nivos extends ChangeNotifier {
   /// Ends the device login at the coordinator, as far as it is reachable. Without it the
   /// login runs out there after 90 days; this device has forgotten it either way.
   void _vergessen(Sitzung? alt) {
-    if (alt == null) return;
+    if (alt == null || alt.lokal) return;
     unawaited(leitung.vergessen(alt).catchError((Object _) {}));
   }
 
@@ -236,10 +246,14 @@ class Nivos extends ChangeNotifier {
     online = false;
     wartet = false;
     meldung = grund;
-    // A login that never reached a server goes back to the form.
-    if (!eingerichtet) {
+    // A login that never reached a server goes back to the form, and so does a pairing
+    // the game no longer accepts (new code there).
+    if (!eingerichtet ||
+        sitzung?.lokal == true && grund.startsWith(kopplungUngueltig)) {
       _vergessen(sitzung);
       sitzung = null;
+      eingerichtet = false;
+      zustand = Zustand();
       tresor.loeschen('sitzung');
     } else {
       _neu = Timer(wartezeit(_versuch++), _verbinden);
