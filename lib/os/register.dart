@@ -9,8 +9,10 @@ import '../apps/kamera.dart';
 import '../apps/kontakte.dart';
 import '../apps/laden.dart';
 import '../apps/nachrichten.dart';
+import '../apps/inventar.dart';
 import '../apps/navi.dart';
 import '../apps/taxi.dart';
+import '../apps/wohnung.dart';
 import '../apps/status.dart';
 import '../apps/store.dart';
 import 'thema.dart';
@@ -91,6 +93,18 @@ final Map<String, AppEintrag> apps = {
     Icons.local_taxi,
     Neon.gelb,
     () => const TaxiApp(),
+  ),
+  'inventar': AppEintrag(
+    'Inventar',
+    Icons.backpack,
+    Neon.cyan,
+    () => const InventarApp(),
+  ),
+  'wohnung': AppEintrag(
+    'Wohnung',
+    Icons.weekend,
+    Neon.pink,
+    () => const WohnungApp(),
   ),
   'rechner': AppEintrag(
     'Rechner',

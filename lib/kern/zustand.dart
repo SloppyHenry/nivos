@@ -45,6 +45,9 @@ class Zustand {
   /// The route `{ziel, punkte, meter}`; empty without a goal.
   Map<String, dynamic> navi = {};
 
+  /// Own apartment as the server prepared it for the app (`wohnung_stand`).
+  Map<String, dynamic> wohnung = {};
+
   /// Taxi price to a goal `{meter, preis, ziel}` (`taxi_preis`); empty without an offer.
   Map<String, dynamic> taxiAngebot = {};
 
@@ -121,6 +124,8 @@ class Zustand {
         final r = karte(n['navi']);
         navi = r['punkte'] is List ? r : {};
         angekommen = r['angekommen'] == 1 ? karte(r['ziel']) : {};
+      case 'wohnung_stand':
+        wohnung = karte(n['stand']);
       case 'taxi_preis':
         taxiAngebot = karte(n['angebot']);
       case 'taxi_los':
