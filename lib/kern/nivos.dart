@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import 'anmeldung.dart';
 import 'leitung.dart';
+import 'musik_wiedergabe.dart';
 import 'tresor.dart';
 import 'zustand.dart';
 
@@ -30,12 +31,20 @@ class Meldung {
 
 /// The heart of the app: login, connection with reconnect, server state, notifications.
 class Nivos extends ChangeNotifier {
-  Nivos(this.leitung, this.tresor, {DateTime Function()? uhr})
-    : jetzt = uhr ?? DateTime.now;
+  Nivos(
+    this.leitung,
+    this.tresor, {
+    DateTime Function()? uhr,
+    MusikWiedergabe? musik,
+  }) : jetzt = uhr ?? DateTime.now,
+       musik = musik ?? StummeWiedergabe();
 
   final Leitung leitung;
   final Tresor tresor;
   final DateTime Function() jetzt;
+
+  /// Plays the music on this phone once it takes over from the PC.
+  final MusikWiedergabe musik;
 
   Zustand zustand = Zustand();
   Sitzung? sitzung;
@@ -107,6 +116,7 @@ class Nivos extends ChangeNotifier {
     meldungen.clear();
     banner = null;
     await tresor.loeschen('sitzung');
+    unawaited(musik.stoppen());
     unawaited(_abo?.cancel());
     notifyListeners();
     await leitung.trennen();
@@ -234,6 +244,9 @@ class Nivos extends ChangeNotifier {
           final n = Zustand.karte(e['nachricht']);
           _benachrichtigen(n);
           if (zustand.anwenden(n)) notifyListeners();
+          if (n['typ'] == 'musik_stand' || n['typ'] == 'zustand') {
+            musik.abgleichen(zustand);
+          }
         }
       case 'zu':
         _getrennt(lauf, '${e['grund']}');

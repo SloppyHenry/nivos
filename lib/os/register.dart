@@ -8,6 +8,7 @@ import '../apps/jobs.dart';
 import '../apps/kamera.dart';
 import '../apps/kontakte.dart';
 import '../apps/laden.dart';
+import '../apps/musik.dart';
 import '../apps/nachrichten.dart';
 import '../apps/inventar.dart';
 import '../apps/navi.dart';
@@ -63,6 +64,12 @@ final Map<String, AppEintrag> apps = {
     Icons.face_retouching_natural,
     Neon.pink,
     () => const KameraApp(),
+  ),
+  'musik': AppEintrag(
+    'Musik',
+    Icons.headphones,
+    Neon.fensterWarm,
+    () => const MusikApp(),
   ),
   'jobs': AppEintrag('Jobs', Icons.work, Neon.gelb, () => const JobsApp()),
   'auftraege': AppEintrag(
