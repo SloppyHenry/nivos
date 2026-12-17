@@ -25,6 +25,8 @@ Future<(Ersatz, Nivos)> starten(WidgetTester t) async {
   final nivos = Nivos(ersatz, MerkTresor());
   await t.pumpWidget(NivosApp(nivos: nivos, mimik: KeineMimik()));
   await ruhig(t);
+  await t.tap(find.byKey(const Key('ohne_code')));
+  await t.pumpAndSettle();
   await t.enterText(find.byKey(const Key('code')), ' NIVO-2345-6789 ');
   await t.tap(find.byKey(const Key('verbinden')));
   await ruhig(t);
@@ -138,7 +140,7 @@ void main() {
     await ruhig(t);
     expect(tresor.faecher.containsKey('sitzung'), false);
     expect(ersatz.vergessene, ['geraet'], reason: 'ended at the coordinator');
-    expect(find.byKey(const Key('verbinden')), findsOneWidget);
+    expect(find.byKey(const Key('scannen')), findsOneWidget);
     await beenden(t, nivos);
   });
 

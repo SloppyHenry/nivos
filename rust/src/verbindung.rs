@@ -120,7 +120,14 @@ async fn koppeln(w: &Wahl) -> Result<Offen, String> {
     .await
     .map_err(|_| "Spiel antwortet nicht (läuft es noch?)".to_string())?
     .map_err(|e| format!("Spiel nicht erreicht: {e}"))?;
-    let kopf = json!({"typ": "handy", "schluessel": k.schluessel});
+    // First choice the Nivo account (token); the key only for pairing without internet.
+    let kopf = if !w.token.is_empty() {
+        json!({"typ": "handy", "token": w.token})
+    } else if !k.schluessel.is_empty() {
+        json!({"typ": "handy", "schluessel": k.schluessel})
+    } else {
+        return Err("Kopplungscode unvollständig".into());
+    };
     let (s, r, hallo) = strom(&conn, &kopf).await?;
     Ok((ep, conn, s, r, hallo))
 }

@@ -92,6 +92,8 @@ void main() {
       ),
     );
     await ruhig();
+    await t.tap(find.byKey(const Key('ohne_code')));
+    await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('code')), 'NIVO-2345-6789');
     await tippen('verbinden');
     ersatz.offen();

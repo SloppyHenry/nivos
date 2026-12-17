@@ -32,15 +32,61 @@ Future<String> erneuern({
   return tokenAus(status, text);
 }
 
-/// A fresh token for the device login, however old the last one is.
+/// A fresh token for the device login, however old the last one is; with [server] for that
+/// target (`nivo://join/<id>`, `nivo://handy/<id>` …), otherwise for the login's server.
 Future<String> tokenFuerGeraet({
   required String koordinator,
   required String geraetToken,
+  String server = '',
 }) async {
   final (status, text) = await _post(koordinator, '/konto/geraet/token', {
     'geraet_token': geraetToken,
+    if (server.isNotEmpty) 'server': server,
   });
   return tokenAus(status, text);
+}
+
+/// Redeems the pairing code from the game's QR code (`nivo://konto/<code>`): a device login
+/// of this phone for the player's Nivo account, without a password.
+Future<({String geraetToken, String nick})> kopplungEinloesen({
+  required String koordinator,
+  required String code,
+}) async {
+  final (status, text) = await _post(koordinator, '/konto/kopplung/einloesen', {
+    'code': code,
+    'geraet': 'NivOS · ${Platform.operatingSystem}',
+  });
+  final body = _karte(text);
+  final g = body['geraet_token'];
+  if (status == 200 && g is String) {
+    return (geraetToken: g, nick: '${body['nick'] ?? ''}');
+  }
+  throw AnmeldeFehler(
+    '${body['text'] ?? 'Kopplung fehlgeschlagen ($status)'}',
+    status,
+  );
+}
+
+/// Where the account plays right now: `{ziel, adressen, relay, name}` (`ziel` empty = nowhere).
+Future<Map<String, dynamic>> ortHolen({
+  required String koordinator,
+  required String geraetToken,
+}) async {
+  final (status, text) = await _post(koordinator, '/konto/ort/holen', {
+    'geraet_token': geraetToken,
+  });
+  final body = _karte(text);
+  if (status == 200) return body;
+  throw AnmeldeFehler('${body['text'] ?? 'Koordinator: $status'}', status);
+}
+
+Map<String, dynamic> _karte(String text) {
+  try {
+    final v = jsonDecode(text);
+    return v is Map ? v.cast<String, dynamic>() : {};
+  } on FormatException {
+    return {};
+  }
 }
 
 /// Ends the device login at the coordinator.

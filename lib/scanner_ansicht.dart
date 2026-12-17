@@ -19,7 +19,8 @@ class ScannerAnsicht extends StatefulWidget {
 class _ScannerAnsichtState extends State<ScannerAnsicht> {
   final _steuerung = MobileScannerController(formats: [BarcodeFormat.qrCode]);
   bool _fertig = false;
-  String _hinweis = 'Kopplungscode aus dem Spiel ins Bild halten';
+  String _hinweis =
+      'Code aus dem Spiel (Einstellungen → Handy-App) ins Bild halten';
 
   @override
   void dispose() {
@@ -31,7 +32,7 @@ class _ScannerAnsichtState extends State<ScannerAnsicht> {
     if (_fertig) return;
     for (final b in fang.barcodes) {
       final text = b.rawValue ?? '';
-      if (istKopplung(text)) {
+      if (istKontoKopplung(text) || istKopplung(text)) {
         _fertig = true;
         Navigator.of(context).pop(text.trim());
         return;

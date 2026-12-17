@@ -50,6 +50,34 @@ class Ersatz implements Leitung {
     return ereignisse.stream;
   }
 
+  /// Place the coordinator reports; tests change it.
+  Map<String, dynamic> ort = {'ziel': ''};
+  int gekoppelt = 0;
+
+  @override
+  Future<({String geraetToken, String nick})> kontoKoppeln(String link) async {
+    if (ablehnen != null) throw ablehnen!;
+    gekoppelt++;
+    return (geraetToken: geraetToken, nick: 'anna');
+  }
+
+  @override
+  Future<Map<String, dynamic>> ortHolen(String g) async => ort;
+
+  @override
+  Future<Sitzung> sitzungFuerOrt(
+    String g,
+    String nick,
+    Map<String, dynamic> o,
+  ) async => Sitzung(
+    code: codeFuerOrt(o),
+    name: nick,
+    token: 'ort',
+    geraetToken: g,
+    serverName: '${o['name'] ?? ''}',
+    ziel: '${o['ziel']}',
+  );
+
   @override
   Future<void> senden(Map<String, dynamic> n) async => gesendet.add(n);
 

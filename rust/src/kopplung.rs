@@ -1,6 +1,7 @@
 //! Pairing QR code of a local game (`nivo-city/docs/companion/PROTOCOL.md`, "Local game"):
 //! `nivo://handy/<id>?k=<key>&r=<relay>&a=<ip:port>,…`. The app connects straight to that ID,
-//! with no coordinator and no account.
+//! with no coordinator and no account. Paired with the Nivo account the app builds the same
+//! link without `k` from the coordinator's place report and sends an account token instead.
 use iroh::{EndpointAddr, PublicKey, RelayUrl, TransportAddr};
 
 use crate::fern::id::id_lesen;
@@ -27,7 +28,7 @@ pub fn lesen(t: &str) -> Option<Kopplung> {
         return None;
     }
     let rest = &t[PRAEFIX.len()..];
-    let (id, abfrage) = rest.split_once('?')?;
+    let (id, abfrage) = rest.split_once('?').unwrap_or((rest, ""));
     let id = id_lesen(id.trim_end_matches('/'))?;
     let mut k = Kopplung {
         id,
@@ -49,7 +50,8 @@ pub fn lesen(t: &str) -> Option<Kopplung> {
             _ => {}
         }
     }
-    (k.schluessel.len() >= 20).then_some(k)
+    // Without a key the connection needs an account token (checked when connecting).
+    (k.schluessel.is_empty() || k.schluessel.len() >= 20).then_some(k)
 }
 
 impl Kopplung {
@@ -102,5 +104,11 @@ mod tests {
         assert!(lesen(&format!("nivo://handy/{}?k=kurz", id_text(&k))).is_none());
         assert!(lesen("nivo://handy/kaputt?k=abcdefghijklmnopqrstuvwxyz").is_none());
         assert!(lesen("NIVO-2345-6789").is_none());
+        let ohne = lesen(&format!("nivo://handy/{}?a=1.2.3.4:5", id_text(&k))).unwrap();
+        assert_eq!(
+            (ohne.schluessel.as_str(), ohne.adressen.len()),
+            ("", 1),
+            "Konto-Weg ohne Schlüssel"
+        );
     }
 }

@@ -21,11 +21,13 @@ Future<void> main() async {
   _kopplungsLinks(nivos);
 }
 
-/// The phone's own camera opens `nivo://handy/…` (pairing QR code of a game) in this app.
+/// The phone's own camera opens `nivo://konto/…` (pairing with the Nivo account) and
+/// `nivo://handy/…` (key pairing of a game without internet) in this app.
 void _kopplungsLinks(Nivos nivos) {
   void oeffnen(Uri uri) {
     final text = uri.toString();
-    if (istKopplung(text) && nivos.sitzung?.code != text) nivos.koppeln(text);
+    final passt = istKontoKopplung(text) || istKopplung(text);
+    if (passt && nivos.sitzung?.code != text) nivos.koppeln(text);
   }
 
   final links = AppLinks();

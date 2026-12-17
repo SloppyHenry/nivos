@@ -26,6 +26,7 @@ class Sitzung {
     this.geraetToken = '',
     this.serverName = '',
     this.serverPasswort = '',
+    this.ziel = '',
   });
   final String code;
   final String name;
@@ -36,8 +37,12 @@ class Sitzung {
   final String serverName;
   final String serverPasswort;
 
+  /// Target of the tokens when following the Nivo account (`nivo://join/…`,
+  /// `nivo://handy/…`); empty for a login by name and password.
+  final String ziel;
+
   /// Paired with a game on a computer by its QR code (`nivo://handy/…`): no account, no
-  /// tokens; the code itself is the key.
+  /// tokens; the code itself is the key. Following the account, it carries a token instead.
   bool get lokal => istKopplung(code);
 
   Sitzung mit(String neuesToken) => Sitzung(
@@ -47,9 +52,11 @@ class Sitzung {
     geraetToken: geraetToken,
     serverName: serverName,
     serverPasswort: serverPasswort,
+    ziel: ziel,
   );
 
   Map<String, String> alsMap() => {
+    'ziel': ziel,
     'code': code,
     'name': name,
     'token': token,
@@ -69,9 +76,16 @@ class Sitzung {
       name: '${m['name'] ?? ''}',
       serverName: '${m['serverName'] ?? ''}',
       serverPasswort: '${m['serverPasswort'] ?? ''}',
+      ziel: '${m['ziel'] ?? ''}',
     );
   }
 }
+
+/// Prefix of the QR code that pairs the app with the Nivo account (game settings).
+const kontoPraefix = 'nivo://konto/';
+
+bool istKontoKopplung(String text) =>
+    text.trim().toLowerCase().startsWith(kontoPraefix);
 
 /// Prefix of the pairing QR code a local game shows in its settings.
 const kopplungPraefix = 'nivo://handy/';
@@ -91,6 +105,19 @@ abstract class Leitung {
 
   /// Ends the device login of [sitzung] at the coordinator.
   Future<void> vergessen(Sitzung sitzung);
+
+  /// Redeems a `nivo://konto/<code>` link: the account's device login and nick.
+  Future<({String geraetToken, String nick})> kontoKoppeln(String link);
+
+  /// Where the account plays now (`{ziel, adressen, relay, name}`).
+  Future<Map<String, dynamic>> ortHolen(String geraetToken);
+
+  /// A session for the place [ort] with a fresh token from the device login.
+  Future<Sitzung> sitzungFuerOrt(
+    String geraetToken,
+    String nick,
+    Map<String, dynamic> ort,
+  );
 
   /// Events `{"art": "offen" | "nachricht" | "zu", …}`.
   Future<Stream<Map<String, dynamic>>> verbinden(Sitzung sitzung);
@@ -147,14 +174,56 @@ class RustLeitung implements Leitung {
 
   @override
   Future<String> erneuern(Sitzung sitzung) async =>
-      sitzung.lokal ? sitzung.token : await _erneuern(sitzung);
+      sitzung.lokal && sitzung.geraetToken.isEmpty
+      ? sitzung.token
+      : await _erneuern(sitzung);
 
   Future<String> _erneuern(Sitzung sitzung) => sitzung.geraetToken.isEmpty
       ? konto.erneuern(koordinator: koordinator, token: sitzung.token)
       : konto.tokenFuerGeraet(
           koordinator: koordinator,
           geraetToken: sitzung.geraetToken,
+          server: sitzung.ziel,
         );
+
+  @override
+  Future<({String geraetToken, String nick})> kontoKoppeln(String link) =>
+      konto.kopplungEinloesen(
+        koordinator: koordinator,
+        code: link.trim().substring(kontoPraefix.length).split('?').first,
+      );
+
+  @override
+  Future<Map<String, dynamic>> ortHolen(String geraetToken) =>
+      konto.ortHolen(koordinator: koordinator, geraetToken: geraetToken);
+
+  @override
+  Future<Sitzung> sitzungFuerOrt(
+    String geraetToken,
+    String nick,
+    Map<String, dynamic> ort,
+  ) async {
+    final ziel = '${ort['ziel'] ?? ''}';
+    final code = codeFuerOrt(ort);
+    if (code.isEmpty) {
+      throw konto.AnmeldeFehler(
+        'Dieses Spiel ist für die App nicht erreichbar (kein Fernzugang).',
+      );
+    }
+    final token = await konto.tokenFuerGeraet(
+      koordinator: koordinator,
+      geraetToken: geraetToken,
+      server: ziel,
+    );
+    return Sitzung(
+      code: code,
+      name: nick,
+      token: token,
+      geraetToken: geraetToken,
+      serverName: '${ort['name'] ?? ''}',
+      ziel: ziel,
+    );
+  }
 
   @override
   Future<void> vergessen(Sitzung sitzung) async {
@@ -183,4 +252,18 @@ class RustLeitung implements Leitung {
 
   @override
   Future<void> trennen() => rust.trennen();
+}
+
+/// What the app connects to for a place of the account: the server ID link or a local
+/// game's phone endpoint (without key: the token lets the phone in); "" if unreachable.
+String codeFuerOrt(Map<String, dynamic> ort) {
+  final ziel = '${ort['ziel'] ?? ''}';
+  if (ziel.startsWith('nivo://join/')) return ziel;
+  if (!istKopplung(ziel)) return '';
+  final teile = <String>[];
+  final r = '${ort['relay'] ?? ''}';
+  if (r.isNotEmpty) teile.add('r=$r');
+  final a = ort['adressen'];
+  if (a is List && a.isNotEmpty) teile.add('a=${a.join(',')}');
+  return teile.isEmpty ? ziel : '$ziel?${teile.join('&')}';
 }

@@ -14,6 +14,13 @@ const statusTakt = Duration(seconds: 10);
 /// Tokens live one hour; renewed well before that.
 const erneuerTakt = Duration(minutes: 20);
 
+/// How often the app asks the coordinator where the account plays.
+const ortTakt = Duration(seconds: 5);
+
+/// Shown while the paired account is in no game.
+const keinSpiel =
+    'Kein Spiel aktiv. Starte Nivo City und melde dich an, die App verbindet sich dann.';
+
 /// Start of the game's answer to an outdated pairing key.
 const kopplungUngueltig = 'Kopplung ungültig';
 
@@ -60,6 +67,13 @@ class Nivos extends ChangeNotifier {
   /// Settings of this device only.
   bool sperrbildschirm = true;
 
+  /// Paired with the Nivo account (`{geraetToken, nick}`): the app follows the player into
+  /// whatever game the account is in. Empty with a login by name or a key pairing.
+  Map<String, dynamic> konto = {};
+  String _ziel = '';
+  Timer? _ort;
+  bool _fragt = false;
+
   StreamSubscription<Map<String, dynamic>>? _abo;
   Timer? _neu, _status, _erneuern;
   int _versuch = 0;
@@ -70,6 +84,14 @@ class Nivos extends ChangeNotifier {
   Future<void> starten() async {
     final geraet = await tresor.lesen('geraet');
     sperrbildschirm = geraet['sperrbildschirm'] != false;
+    konto = await tresor.lesen('konto');
+    if (gekoppelt) {
+      eingerichtet = true;
+      meldung = keinSpiel;
+      _folgen();
+      notifyListeners();
+      return;
+    }
     sitzung = Sitzung.aus(await tresor.lesen('sitzung'));
     if (sitzung != null) {
       eingerichtet = true;
@@ -95,18 +117,106 @@ class Nivos extends ChangeNotifier {
     }
   }
 
-  /// Signs in to a local game by its pairing code (QR in the game's settings); an
-  /// existing login is replaced.
+  /// True while the app follows the Nivo account.
+  bool get gekoppelt => '${konto['geraetToken'] ?? ''}'.isNotEmpty;
+
+  /// Signs in by a QR code from the game: first choice the Nivo account
+  /// (`nivo://konto/…`), otherwise a local game's key (`nivo://handy/…`, without internet).
+  /// An existing login is replaced.
   Future<void> koppeln(String link) async {
-    if (sitzung != null) await abmelden();
+    if (istKontoKopplung(link)) return _kontoKoppeln(link);
+    if (sitzung != null || gekoppelt) await abmelden();
     await anmelden(Zugang(code: link.trim(), name: '', passwort: ''));
+  }
+
+  Future<void> _kontoKoppeln(String link) async {
+    if (sitzung != null || gekoppelt) await abmelden();
+    wartet = true;
+    meldung = '';
+    notifyListeners();
+    try {
+      final k = await leitung.kontoKoppeln(link);
+      konto = {'geraetToken': k.geraetToken, 'nick': k.nick};
+      await tresor.schreiben('konto', konto);
+      eingerichtet = true;
+      wartet = false;
+      meldung = keinSpiel;
+      _folgen();
+    } catch (e) {
+      wartet = false;
+      meldung = '$e';
+    }
+    notifyListeners();
+  }
+
+  /// Asks the coordinator regularly where the account plays and switches over.
+  void _folgen() {
+    _ort?.cancel();
+    _ort = Timer.periodic(ortTakt, (_) => _ortPruefen());
+    _ortPruefen();
+  }
+
+  Future<void> _ortPruefen() async {
+    if (!gekoppelt || _fragt || !_vorne && online) return;
+    _fragt = true;
+    try {
+      final g = '${konto['geraetToken']}';
+      final ort = await leitung.ortHolen(g);
+      final ziel = '${ort['ziel'] ?? ''}';
+      if (ziel == _ziel) return;
+      _ziel = ziel;
+      if (ziel.isEmpty) return _ohneSpiel();
+      sitzung = await leitung.sitzungFuerOrt(g, '${konto['nick'] ?? ''}', ort);
+      zustand = Zustand();
+      _versuch = 0;
+      await _verbinden();
+    } on AnmeldeFehler catch (e) {
+      if (e.status == 401) await abmelden('Bitte neu koppeln: ${e.text}');
+      if (e.status == 0) {
+        meldung = e.text;
+        notifyListeners();
+      }
+    } catch (_) {
+      // Coordinator unreachable: ask again on the next round.
+    } finally {
+      _fragt = false;
+    }
+  }
+
+  /// The account left its game: disconnect and wait for the next one.
+  void _ohneSpiel() {
+    _lauf++;
+    _stoppen();
+    sitzung = null;
+    online = false;
+    wartet = false;
+    meldung = keinSpiel;
+    unawaited(musik.stoppen());
+    unawaited(_abo?.cancel());
+    unawaited(leitung.trennen());
+    notifyListeners();
   }
 
   /// Forgets the saved login on this device.
   Future<void> abmelden([String grund = '']) async {
     _lauf++;
     _stoppen();
-    _vergessen(sitzung);
+    _ort?.cancel();
+    _ziel = '';
+    if (gekoppelt) {
+      _vergessen(
+        Sitzung(
+          code: '',
+          name: '',
+          token: '',
+          geraetToken: '${konto['geraetToken']}',
+        ),
+      );
+      konto = {};
+      await tresor.loeschen('konto');
+    } else {
+      _vergessen(sitzung);
+    }
     sitzung = null;
     eingerichtet = false;
     online = false;
@@ -261,7 +371,10 @@ class Nivos extends ChangeNotifier {
     meldung = grund;
     // A login that never reached a server goes back to the form, and so does a pairing
     // the game no longer accepts (new code there).
-    if (!eingerichtet ||
+    if (gekoppelt) {
+      // Following the account: retry while the coordinator still names this game.
+      _neu = Timer(wartezeit(_versuch++), _verbinden);
+    } else if (!eingerichtet ||
         sitzung?.lokal == true && grund.startsWith(kopplungUngueltig)) {
       _vergessen(sitzung);
       sitzung = null;
@@ -318,6 +431,7 @@ class Nivos extends ChangeNotifier {
   void dispose() {
     _lauf++;
     _stoppen();
+    _ort?.cancel();
     _abo?.cancel();
     super.dispose();
   }

@@ -33,6 +33,8 @@ void main() {
     await t.pumpWidget(NivosApp(nivos: nivos, mimik: KeineMimik()));
     await ruhig(t);
     expect(find.byKey(const Key('scannen')), findsOneWidget);
+    await t.tap(find.byKey(const Key('ohne_code')));
+    await t.pumpAndSettle();
     await t.enterText(find.byKey(const Key('code')), link);
     await t.tap(find.byKey(const Key('verbinden')));
     await ruhig(t);
@@ -68,5 +70,36 @@ void main() {
     expect(nivos.sitzung?.lokal, true);
     expect(ersatz.vergessene, ['geraet']);
     await beenden(t, nivos);
+  });
+
+  test('the account pairing follows the player from game to game', () async {
+    final tresor = MerkTresor();
+    final ersatz = Ersatz();
+    final nivos = Nivos(ersatz, tresor);
+    final handyZiel = 'nivo://handy/${'a' * 52}';
+    ersatz.ort = {
+      'ziel': handyZiel,
+      'adressen': ['192.168.1.5:4000'],
+      'name': 'Lokales Spiel',
+    };
+    await nivos.koppeln('nivo://konto/ABCD-EFGH');
+    await Future<void>.delayed(Duration.zero);
+    expect(nivos.gekoppelt, true);
+    expect(tresor.faecher['konto']!['nick'], 'anna');
+    expect(nivos.sitzung?.ziel, handyZiel);
+    expect(nivos.sitzung?.code, '$handyZiel?a=192.168.1.5:4000');
+    expect(ersatz.verbunden, 1);
+    await nivos.abmelden();
+    expect(tresor.faecher.containsKey('konto'), false);
+    expect(ersatz.vergessene, [
+      'geraet',
+    ], reason: 'device login ends at the coordinator');
+    nivos.dispose();
+  });
+
+  test('places the app cannot reach give a hint instead of a connection', () {
+    expect(codeFuerOrt({'ziel': 'wss://server.example'}), '');
+    expect(codeFuerOrt({'ziel': 'nivo://join/abc'}), 'nivo://join/abc');
+    expect(istKontoKopplung(' NIVO://KONTO/ABCD'), true);
   });
 }

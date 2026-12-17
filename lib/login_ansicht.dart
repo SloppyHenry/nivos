@@ -13,7 +13,7 @@ class LoginAnsicht extends StatefulWidget {
   });
   final void Function(Zugang) verbinden;
 
-  /// Signs in to a local game by its pairing link.
+  /// Signs in by a link from the game's QR code (Nivo account or offline key).
   final void Function(String) koppeln;
   final bool wartet;
   final String meldung;
@@ -61,8 +61,8 @@ class _LoginAnsichtState extends State<LoginAnsicht> {
   }
 
   void _los() {
-    // A pasted pairing link needs no account.
-    if (istKopplung(_code.text)) {
+    // A pasted pairing link needs no password.
+    if (istKontoKopplung(_code.text) || istKopplung(_code.text)) {
       widget.koppeln(_code.text);
       return;
     }
@@ -87,18 +87,25 @@ class _LoginAnsichtState extends State<LoginAnsicht> {
             padding: const EdgeInsets.all(16),
             shrinkWrap: true,
             children: [
-              _feld('code', _code, 'Einladungscode'),
-              _feld('name', _name, 'Name oder E-Mail'),
-              _feld('passwort', _passwort, 'Passwort', geheim: true),
-              _feld(
-                'serverpasswort',
-                _serverPasswort,
-                'Serverpasswort (falls nötig)',
-                geheim: true,
+              const Padding(
+                padding: EdgeInsets.only(bottom: 12),
+                child: Text(
+                  'Starte Nivo City auf dem Computer und melde dich an. Unter '
+                  'Einstellungen → „Handy-App“ steht dann der Code: einmal scannen, '
+                  'danach folgt NivOS dir in jedes Spiel.',
+                ),
+              ),
+              FilledButton.icon(
+                key: const Key('scannen'),
+                onPressed: widget.wartet ? null : _scannen,
+                icon: const Icon(Icons.qr_code_scanner),
+                label: Text(
+                  widget.wartet ? 'Verbinde …' : 'Code aus dem Spiel scannen',
+                ),
               ),
               if (widget.meldung.isNotEmpty)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
                     widget.meldung,
                     style: TextStyle(
@@ -106,24 +113,26 @@ class _LoginAnsichtState extends State<LoginAnsicht> {
                     ),
                   ),
                 ),
-              FilledButton(
-                key: const Key('verbinden'),
-                onPressed: widget.wartet ? null : _los,
-                child: Text(widget.wartet ? 'Verbinde …' : 'Verbinden'),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 12),
-                child: Text(
-                  'Spielst du allein oder als Gastgeber auf dem Computer? '
-                  'Dort unter Einstellungen → „Handy-App“ steht der Code, mit dem '
-                  'sich NivOS ohne Konto direkt anmeldet.',
-                ),
-              ),
-              FilledButton.icon(
-                key: const Key('scannen'),
-                onPressed: widget.wartet ? null : _scannen,
-                icon: const Icon(Icons.qr_code_scanner),
-                label: const Text('Code aus dem Spiel scannen'),
+              ExpansionTile(
+                key: const Key('ohne_code'),
+                title: const Text('Ohne Code anmelden (Name und Passwort)'),
+                childrenPadding: const EdgeInsets.only(top: 8),
+                children: [
+                  _feld('code', _code, 'Einladungscode'),
+                  _feld('name', _name, 'Name oder E-Mail'),
+                  _feld('passwort', _passwort, 'Passwort', geheim: true),
+                  _feld(
+                    'serverpasswort',
+                    _serverPasswort,
+                    'Serverpasswort (falls nötig)',
+                    geheim: true,
+                  ),
+                  FilledButton(
+                    key: const Key('verbinden'),
+                    onPressed: widget.wartet ? null : _los,
+                    child: Text(widget.wartet ? 'Verbinde …' : 'Verbinden'),
+                  ),
+                ],
               ),
             ],
           ),
