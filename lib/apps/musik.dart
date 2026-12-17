@@ -202,15 +202,20 @@ class _JetztLaeuft extends StatelessWidget {
     return Card(
       key: const Key('musik_jetzt'),
       margin: const EdgeInsets.all(12),
-      color: Color.alphaBlend(farbe.withValues(alpha: 0.18), Neon.nebel),
+      shadowColor: farbe.withValues(alpha: 0.6),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: farbe.withValues(alpha: 0.7)),
+      ),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${radio ? context.t('Radio') : context.t('Mediathek')} · ${m['sender_name'] ?? ''}',
-              style: TextStyle(color: farbe, fontSize: 12),
+              '${radio ? context.t('Radio') : context.t('Mediathek')} · ${m['sender_name'] ?? ''}'
+                  .toUpperCase(),
+              style: pixelStil(farbe, groesse: 10),
             ),
             const SizedBox(height: 4),
             Row(
@@ -250,20 +255,39 @@ class _JetztLaeuft extends StatelessWidget {
                 ),
               ],
             ),
-            LinearProgressIndicator(
-              value: dauer > 0 ? (pos / dauer).clamp(0.0, 1.0) : 0,
-              color: farbe,
-              backgroundColor: Neon.dunst,
+            const SizedBox(height: 6),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(4),
+              child: LinearProgressIndicator(
+                value: dauer > 0 ? (pos / dauer).clamp(0.0, 1.0) : 0,
+                minHeight: 6,
+                color: farbe,
+                backgroundColor: Neon.nacht,
+              ),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 2, right: 8),
+              padding: const EdgeInsets.only(top: 4, right: 8),
               child: Row(
                 children: [
-                  Text(_zeit(pos), style: const TextStyle(fontSize: 11)),
+                  Text(
+                    _zeit(pos),
+                    style: TextStyle(
+                      fontFamily: Schrift.mono,
+                      fontSize: 12,
+                      color: farbe,
+                      shadows: textLeuchten(farbe, 0.5),
+                    ),
+                  ),
                   const Spacer(),
                   Text(
                     radio ? context.t('LIVE') : _zeit(dauer),
-                    style: TextStyle(fontSize: 11, color: radio ? farbe : null),
+                    style: radio
+                        ? pixelStil(farbe, groesse: 10)
+                        : const TextStyle(
+                            fontFamily: Schrift.mono,
+                            fontSize: 12,
+                            color: Neon.textMatt,
+                          ),
                   ),
                 ],
               ),
@@ -334,7 +358,9 @@ class _Ausgabe extends StatelessWidget {
     final woanders = handy && !hier;
     return Column(
       children: [
-        Row(
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
           children: [
             ChoiceChip(
               key: const Key('musik_am_pc'),
@@ -343,7 +369,6 @@ class _Ausgabe extends StatelessWidget {
               selected: !handy,
               onSelected: (_) => ausgabe(false),
             ),
-            const SizedBox(width: 8),
             ChoiceChip(
               key: const Key('musik_hier'),
               avatar: const Icon(Icons.smartphone, size: 16),
@@ -461,11 +486,25 @@ class _SenderKarte extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: aktiv ? farbe : Neon.dunst, width: 2),
+          border: Border.all(
+            color: farbe.withValues(alpha: aktiv ? 1 : 0.45),
+            width: aktiv ? 2 : 1,
+          ),
+          boxShadow: aktiv
+              ? [
+                  BoxShadow(
+                    color: farbe.withValues(alpha: 0.45),
+                    blurRadius: 14,
+                  ),
+                ]
+              : null,
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [farbe.withValues(alpha: 0.35), Neon.nacht],
+            colors: [
+              Color.alphaBlend(farbe.withValues(alpha: 0.14), Neon.nebel),
+              Neon.nacht,
+            ],
           ),
         ),
         padding: const EdgeInsets.all(10),
@@ -482,7 +521,11 @@ class _SenderKarte extends StatelessWidget {
                 const Spacer(),
                 Text(
                   mediathek ? '$anzahl ${context.t('Titel')}' : '',
-                  style: const TextStyle(fontSize: 11, color: Neon.textMatt),
+                  style: const TextStyle(
+                    fontFamily: Schrift.mono,
+                    fontSize: 11,
+                    color: Neon.textMatt,
+                  ),
                 ),
               ],
             ),
@@ -495,8 +538,14 @@ class _SenderKarte extends StatelessWidget {
             ),
             Text(
               '${s['genre']}',
-              style: TextStyle(fontSize: 12, color: farbe),
+              style: TextStyle(
+                fontFamily: Schrift.mono,
+                fontSize: 11,
+                color: farbe,
+                shadows: textLeuchten(farbe, 0.4),
+              ),
               maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
@@ -568,8 +617,18 @@ class _Titelliste extends StatelessWidget {
                 size: 20,
               ),
               title: Text('${alle[id]!['titel']}'),
-              subtitle: Text(
-                '${alle[id]!['kuenstler']} · ${_zeit(Zustand.zahl(alle[id]!['dauer_ms']))}',
+              subtitle: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: '${alle[id]!['kuenstler']}  '),
+                    TextSpan(
+                      text: _zeit(Zustand.zahl(alle[id]!['dauer_ms'])),
+                      style: const TextStyle(fontFamily: Schrift.mono),
+                    ),
+                  ],
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
               trailing: fav.contains(id)
                   ? const Icon(Icons.favorite, size: 16, color: Neon.pink)
