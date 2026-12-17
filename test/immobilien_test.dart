@@ -40,6 +40,7 @@ void main() {
         {
           'haus': _haus,
           'modell': 'Mt Wohn',
+          'schluessel': 'hochhaeuser/mt_wohn',
           'lage': 'Hochhausviertel',
           'etagen': 28,
           'wohnungen': 112,
@@ -67,6 +68,10 @@ void main() {
     });
     await ruhig(t);
     expect(find.byKey(const Key('immo_haus_slums/h@0,0')), findsOneWidget);
+    expect(
+      find.byKey(const Key('immo_bild_hochhaeuser/mt_wohn')),
+      findsOneWidget,
+    );
     await t.tap(find.byKey(const Key('immo_haeuser')));
     await ruhig(t);
     expect(find.byKey(const Key('immo_haus_$_haus')), findsNothing);

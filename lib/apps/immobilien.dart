@@ -147,9 +147,10 @@ class _ImmobilienState extends State<ImmobilienApp> {
         for (final h in treffer)
           ListTile(
             key: Key('immo_haus_${h['haus']}'),
-            leading: Icon(
-              Zustand.zahl(h['mein']) > 0 ? Icons.home : Icons.apartment,
-              color: Zustand.zahl(h['frei']) > 0 ? Neon.cyan : Neon.textMatt,
+            leading: _Bild(
+              schluessel: '${h['schluessel'] ?? ''}',
+              groesse: 56,
+              mein: Zustand.zahl(h['mein']) > 0,
             ),
             title: Text('${h['modell']} · ${h['lage']}'),
             subtitle: Text(
@@ -216,6 +217,9 @@ class _HausAnsicht extends StatelessWidget {
           title: Text('${haus['modell'] ?? ''} · ${haus['lage'] ?? ''}'),
           subtitle: Text('${haus['haus']}'),
           onTap: zurueck,
+        ),
+        Center(
+          child: _Bild(schluessel: '${haus['schluessel'] ?? ''}', groesse: 180),
         ),
         if (fehler.isNotEmpty)
           ListTile(
@@ -320,6 +324,47 @@ class _HausAnsicht extends StatelessWidget {
           if (knoepfe.isNotEmpty) Wrap(spacing: 4, children: knoepfe),
         ],
       ),
+    );
+  }
+}
+
+/// Picture of a building from the street (`assets/immobilien/<group>__<model>.png`, rendered
+/// by the game's `building_thumbs.gd -- --app`); an icon where none exists.
+class _Bild extends StatelessWidget {
+  const _Bild({
+    required this.schluessel,
+    required this.groesse,
+    this.mein = false,
+  });
+
+  final String schluessel;
+  final double groesse;
+  final bool mein;
+
+  @override
+  Widget build(BuildContext context) {
+    final ersatz = Icon(
+      mein ? Icons.home : Icons.apartment,
+      size: groesse * 0.6,
+      color: mein ? Neon.gruen : Neon.cyan,
+    );
+    return Container(
+      key: Key('immo_bild_$schluessel'),
+      width: groesse,
+      height: groesse,
+      decoration: BoxDecoration(
+        color: Neon.nebel,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: mein ? Neon.gruen : Neon.dunst),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: schluessel.isEmpty
+          ? ersatz
+          : Image.asset(
+              'assets/immobilien/${schluessel.replaceAll('/', '__')}.png',
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) => ersatz,
+            ),
     );
   }
 }
