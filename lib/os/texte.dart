@@ -22,6 +22,20 @@ const _de = {
 };
 
 const _en = {
+  'Musik': 'Music',
+  'Radio': 'Radio',
+  'Mediathek': 'Library',
+  'Favoriten': 'Favourites',
+  'Lieblingstitel': 'Favourite tracks',
+  'Am PC': 'On PC',
+  'Auf diesem Handy': 'On this phone',
+  'Anderes Handy': 'Other phone',
+  'Titel': 'tracks',
+  'Abspielen': 'Play',
+  'LIVE': 'LIVE',
+  'Tippe beim laufenden Titel auf das Herz.':
+      'Tap the heart on the playing track.',
+  'Auf diesem Server gibt es kein Radio.': 'This server has no radio.',
   'Hell': 'Light',
   'bar': 'cash',
   'Konto_Geld': 'bank',

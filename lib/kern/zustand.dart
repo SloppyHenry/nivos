@@ -61,6 +61,14 @@ class Zustand {
   /// The ride paid from this phone `{meter, preis, ziel}` (`taxi_los`); empty otherwise.
   Map<String, dynamic> taxiFahrt = {};
 
+  /// The music player as the server shows it (`musik_stand`): station, track (`laeuft`), `url`,
+  /// `position_ms` at [musikEmpfangen], `ausgabe` (`pc` or `handy`) …; empty without radio.
+  Map<String, dynamic> musik = {};
+  DateTime? musikEmpfangen;
+
+  /// Stations and tracks (`musik_katalog`), empty until asked for.
+  Map<String, dynamic> musikKatalog = {};
+
   /// The goal that was reached last (shown once), empty otherwise.
   Map<String, dynamic> angekommen = {};
   String fehler = '';
@@ -78,6 +86,7 @@ class Zustand {
         _geld(karte(z['geld']));
         if (z['leben'] is Map) leben = karte(z['leben']);
         if (z['handy'] is Map) handy = karte(z['handy']);
+        if (z['musik'] is Map) _musik(karte(z['musik']));
         // The running route, so an app opened later shows the same as the game.
         if (z['navi'] is Map) {
           final r = karte(z['navi']);
@@ -140,6 +149,10 @@ class Zustand {
           immobilienHaus = '${n['haus']}';
           immobilienWohnungen = liste(n['liste']);
         }
+      case 'musik_stand':
+        _musik(karte(n['musik']));
+      case 'musik_katalog':
+        musikKatalog = karte(n['katalog']);
       case 'taxi_preis':
         taxiAngebot = karte(n['angebot']);
       case 'taxi_los':
@@ -154,6 +167,31 @@ class Zustand {
     fehler = '';
     return true;
   }
+
+  void _musik(Map<String, dynamic> m) {
+    musik = m;
+    musikEmpfangen = DateTime.now();
+  }
+
+  /// Position of the running track in ms by this device's clock.
+  int musikPosition(DateTime jetzt) {
+    final pos = zahl(musik['position_ms']);
+    final seit = musikEmpfangen;
+    if (musik['spielt'] != true || seit == null) return pos;
+    final dauer = zahl(karte(musik['laeuft'])['dauer_ms']);
+    final p = pos + jetzt.difference(seit).inMilliseconds;
+    return dauer > 0 && p > dauer ? dauer : p;
+  }
+
+  List<Map<String, dynamic>> get musikSender => liste(musikKatalog['sender']);
+
+  /// Tracks of the catalog by id.
+  Map<String, Map<String, dynamic>> get musikTitel => {
+    for (final t in liste(musikKatalog['titel'])) '${t['id']}': t,
+  };
+
+  List<String> get favoriten =>
+      (musik['favoriten'] as List? ?? const []).map((e) => '$e').toList();
 
   /// The electric car, empty without one.
   Map<String, dynamic> get auto =>
