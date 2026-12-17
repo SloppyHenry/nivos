@@ -80,6 +80,96 @@ Map<String, dynamic> stand({
   },
 };
 
+const _sender = [
+  ('nachtschicht', 'Nachtschicht FM', 'Lo-fi & Chillhop', '#ffb347'),
+  ('neon84', 'Neon 84', 'Synthwave & Retrowave', '#ff5fa2'),
+  ('blaue_stunde', 'Blaue Stunde', 'Jazz & Lounge', '#5b8cff'),
+  ('klavierbar', 'Klavierbar', 'Piano', '#e8d7b0'),
+  ('orbit', 'Orbit', 'Ambient & Space', '#7ad7f0'),
+  ('kino', 'Kino am Ring', 'Cinematic & Neoklassik', '#c9a26b'),
+  ('pixelpark', 'Pixelpark', 'Chiptune & Gamer Beats', '#8cff7a'),
+  ('untergrund', 'Untergrund', 'Downtempo, Dub & Elektro', '#b48cff'),
+];
+const _jazz = [
+  'Bossa Antigua',
+  'Night in Venice',
+  'Smooth Lovin',
+  'Study And Relax',
+  'Cool Vibes',
+  'Airport Lounge',
+  'Lobby Time',
+  'Groove Grove',
+];
+
+/// Catalog and state for the screenshots (bilder_test.dart).
+Map<String, dynamic> katalogBild() => {
+  'typ': 'musik_katalog',
+  'katalog': {
+    'basis_url': 'https://m.example/',
+    'sender': [
+      for (final (id, name, genre, farbe) in _sender)
+        {
+          'id': id,
+          'name': name,
+          'genre': genre,
+          'farbe': farbe,
+          'titel': id == 'blaue_stunde'
+              ? [for (var i = 0; i < _jazz.length; i++) 'j$i']
+              : ['n$id'],
+        },
+    ],
+    'titel': [
+      for (var i = 0; i < _jazz.length; i++)
+        {
+          'id': 'j$i',
+          'titel': _jazz[i],
+          'kuenstler': 'Kevin MacLeod (incompetech.com)',
+          'dauer_ms': 200000 + i * 17000,
+          'lizenz': 'CC-BY-4.0',
+        },
+      for (final (id, _, _, _) in _sender)
+        {
+          'id': 'n$id',
+          'titel': 'City In The Rearview',
+          'kuenstler': 'HoliznaCC0',
+          'dauer_ms': 150000,
+          'lizenz': 'CC0',
+        },
+    ],
+  },
+};
+
+Map<String, dynamic> standBild({bool liste = false}) => {
+  'typ': 'musik_stand',
+  'musik': {
+    'modus': liste ? 'liste' : 'radio',
+    'sender': liste ? 'blaue_stunde' : 'nachtschicht',
+    'titel': liste ? 'j1' : 'nnachtschicht',
+    'spielt': true,
+    'ausgabe': liste ? 'handy' : 'pc',
+    'lautstaerke': 80,
+    'favoriten': ['j1'],
+    'position_ms': liste ? 74000 : 52000,
+    'sender_name': liste ? 'Blaue Stunde' : 'Nachtschicht FM',
+    'url': 'https://m.example/x.mp3',
+    'laeuft': liste
+        ? {
+            'id': 'j1',
+            'titel': 'Night in Venice',
+            'kuenstler': 'Kevin MacLeod (incompetech.com)',
+            'dauer_ms': 217000,
+            'lizenz': 'CC-BY-4.0',
+          }
+        : {
+            'id': 'nnachtschicht',
+            'titel': 'City In The Rearview',
+            'kuenstler': 'HoliznaCC0',
+            'dauer_ms': 150000,
+            'lizenz': 'CC0',
+          },
+  },
+};
+
 void main() {
   test('state takes the music and counts the position on', () {
     final z = Zustand()..anwenden(stand());

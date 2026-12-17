@@ -13,6 +13,7 @@ import 'package:nivos/kern/nivos.dart';
 import 'package:nivos/kern/tresor.dart';
 
 import 'hilfe/ersatz.dart';
+import 'musik_test.dart' show katalogBild, standBild;
 import 'mobil_test.dart'
     show eauto, gebaeudeBild, mitAuto, routeBild, stadtplanBild;
 
@@ -190,6 +191,25 @@ void main() {
     ersatz.nachricht(gebaeudeBild());
     await ruhig();
     await bild('14_navi');
+    await tippen('zurueck');
+    ersatz.nachricht({
+      'typ': 'handy_geaendert',
+      'handy': handy({
+        'installiert': ['einstellungen', 'status', 'store', 'musik'],
+      }),
+    });
+    ersatz.nachricht(standBild());
+    await ruhig();
+    await tippen('app_musik');
+    ersatz.nachricht(katalogBild());
+    await ruhig();
+    await bild('15_musik_radio');
+    await t.tap(find.text('Mediathek'));
+    await ruhig();
+    await tippen('musik_sender_blaue_stunde');
+    ersatz.nachricht(standBild(liste: true));
+    await ruhig();
+    await bild('16_musik_mediathek');
     await t.pumpWidget(const SizedBox());
     nivos.dispose();
   });

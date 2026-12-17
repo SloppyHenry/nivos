@@ -93,17 +93,14 @@ class _MusikState extends State<MusikApp> {
             segments: [
               ButtonSegment(
                 value: _Bereich.radio,
-                icon: const Icon(Icons.radio),
                 label: Text(context.t('Radio')),
               ),
               ButtonSegment(
                 value: _Bereich.mediathek,
-                icon: const Icon(Icons.library_music),
                 label: Text(context.t('Mediathek')),
               ),
               ButtonSegment(
                 value: _Bereich.favoriten,
-                icon: const Icon(Icons.favorite),
                 label: Text(context.t('Favoriten')),
               ),
             ],
@@ -335,36 +332,41 @@ class _Ausgabe extends StatelessWidget {
   Widget build(BuildContext context) {
     final handy = m['ausgabe'] == 'handy';
     final woanders = handy && !hier;
-    return Row(
+    return Column(
       children: [
-        Expanded(
-          child: Wrap(
-            spacing: 6,
-            children: [
-              ChoiceChip(
-                key: const Key('musik_am_pc'),
-                avatar: const Icon(Icons.computer, size: 16),
-                label: Text(context.t('Am PC')),
-                selected: !handy,
-                onSelected: (_) => ausgabe(false),
+        Row(
+          children: [
+            ChoiceChip(
+              key: const Key('musik_am_pc'),
+              avatar: const Icon(Icons.computer, size: 16),
+              label: Text(context.t('Am PC')),
+              selected: !handy,
+              onSelected: (_) => ausgabe(false),
+            ),
+            const SizedBox(width: 8),
+            ChoiceChip(
+              key: const Key('musik_hier'),
+              avatar: const Icon(Icons.smartphone, size: 16),
+              label: Text(
+                woanders
+                    ? context.t('Anderes Handy')
+                    : context.t('Auf diesem Handy'),
               ),
-              ChoiceChip(
-                key: const Key('musik_hier'),
-                avatar: const Icon(Icons.smartphone, size: 16),
-                label: Text(
-                  woanders
-                      ? context.t('Anderes Handy')
-                      : context.t('Auf diesem Handy'),
-                ),
-                selected: handy,
-                onSelected: (_) => ausgabe(true),
-              ),
-            ],
-          ),
+              selected: handy,
+              onSelected: (_) => ausgabe(true),
+            ),
+          ],
         ),
-        _Lautstaerke(
-          wert: Zustand.zahl(m['lautstaerke']).clamp(0, 100).toDouble(),
-          setzen: (v) => aendern({'aktion': 'lautstaerke', 'wert': v}),
+        Row(
+          children: [
+            const Icon(Icons.volume_up, size: 18, color: Neon.textMatt),
+            Expanded(
+              child: _Lautstaerke(
+                wert: Zustand.zahl(m['lautstaerke']).clamp(0, 100).toDouble(),
+                setzen: (v) => aendern({'aktion': 'lautstaerke', 'wert': v}),
+              ),
+            ),
+          ],
         ),
       ],
     );
@@ -386,7 +388,7 @@ class _LautstaerkeState extends State<_Lautstaerke> {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    width: 110,
+    height: 36,
     child: Slider(
       key: const Key('musik_lautstaerke'),
       value: _ziehen ?? widget.wert,
