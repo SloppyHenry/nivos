@@ -15,7 +15,7 @@ Map<String, dynamic> katalog() => {
     'sender': [
       {
         'id': 'nachtschicht',
-        'name': 'Nachtschicht FM',
+        'name': 'Night Shift FM',
         'genre': 'Lofi',
         'beschreibung': '',
         'farbe': '#ffb347',
@@ -23,7 +23,7 @@ Map<String, dynamic> katalog() => {
       },
       {
         'id': 'blaue_stunde',
-        'name': 'Blaue Stunde',
+        'name': 'Blue Hour',
         'genre': 'Jazz',
         'beschreibung': '',
         'farbe': '#4a7bff',
@@ -68,7 +68,7 @@ Map<String, dynamic> stand({
     'zufall': false,
     'favoriten': favoriten,
     'position_ms': 60000,
-    'sender_name': sender == 'favoriten' ? 'Lieblingstitel' : 'Nachtschicht FM',
+    'sender_name': sender == 'favoriten' ? 'Lieblingstitel' : 'Night Shift FM',
     'url': 'https://m.example/x/$titel.mp3',
     'laeuft': {
       'id': titel,
@@ -81,14 +81,14 @@ Map<String, dynamic> stand({
 };
 
 const _sender = [
-  ('nachtschicht', 'Nachtschicht FM', 'Lo-fi & Chillhop', '#ffb347'),
+  ('nachtschicht', 'Night Shift FM', 'Lo-fi & Chillhop', '#ffb347'),
   ('neon84', 'Neon 84', 'Synthwave & Retrowave', '#ff5fa2'),
-  ('blaue_stunde', 'Blaue Stunde', 'Jazz & Lounge', '#5b8cff'),
-  ('klavierbar', 'Klavierbar', 'Piano', '#e8d7b0'),
+  ('blaue_stunde', 'Blue Hour', 'Jazz & Lounge', '#5b8cff'),
+  ('klavierbar', 'Piano Bar', 'Piano', '#e8d7b0'),
   ('orbit', 'Orbit', 'Ambient & Space', '#7ad7f0'),
-  ('kino', 'Kino am Ring', 'Cinematic & Neoklassik', '#c9a26b'),
-  ('pixelpark', 'Pixelpark', 'Chiptune & Gamer Beats', '#8cff7a'),
-  ('untergrund', 'Untergrund', 'Downtempo, Dub & Elektro', '#b48cff'),
+  ('kino', 'Midnight Cinema', 'Cinematic & Neoclassical', '#c9a26b'),
+  ('pixelpark', 'Pixel Park', 'Chiptune & Game Beats', '#8cff7a'),
+  ('untergrund', 'Underground', 'Downtempo, Dub & Electronic', '#b48cff'),
 ];
 const _jazz = [
   'Bossa Antigua',
@@ -150,7 +150,7 @@ Map<String, dynamic> standBild({bool liste = false}) => {
     'lautstaerke': 80,
     'favoriten': ['j1'],
     'position_ms': liste ? 74000 : 52000,
-    'sender_name': liste ? 'Blaue Stunde' : 'Nachtschicht FM',
+    'sender_name': liste ? 'Blue Hour' : 'Night Shift FM',
     'url': 'https://m.example/x.mp3',
     'laeuft': liste
         ? {
