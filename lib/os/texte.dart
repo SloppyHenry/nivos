@@ -77,6 +77,8 @@ const _en = {
   'Boden': 'Floor',
   'Wohin?': 'Where to?',
   'Immobilien': 'Real estate',
+  'Ganzes Haus': 'Whole house',
+  'Ganze Häuser': 'Whole houses',
   'Alle Lagen': 'All areas',
   'Alle': 'All',
   'Frei': 'Vacant',

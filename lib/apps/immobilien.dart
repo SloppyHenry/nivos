@@ -21,6 +21,7 @@ class _ImmobilienState extends State<ImmobilienApp> {
   String _lage = '';
   double _maxPreis = 0;
   _Besitz _besitz = _Besitz.alle;
+  bool _nurHaeuser = false;
   String? _haus;
 
   @override
@@ -64,6 +65,7 @@ class _ImmobilienState extends State<ImmobilienApp> {
 
   bool _passt(Map<String, dynamic> h) {
     if (_lage.isNotEmpty && h['lage'] != _lage) return false;
+    if (_nurHaeuser && Zustand.zahl(h['haus_ganz']) == 0) return false;
     final ab = Zustand.zahl(h['ab_preis']);
     if (_maxPreis > 0 && (ab == 0 || ab > _maxPreis)) return false;
     return switch (_besitz) {
@@ -109,6 +111,12 @@ class _ImmobilienState extends State<ImmobilienApp> {
                 ],
                 onChanged: (v) => setState(() => _lage = v ?? ''),
               ),
+              FilterChip(
+                key: const Key('immo_haeuser'),
+                label: Text(context.t('Ganze Häuser')),
+                selected: _nurHaeuser,
+                onSelected: (v) => setState(() => _nurHaeuser = v),
+              ),
               for (final b in _Besitz.values)
                 ChoiceChip(
                   key: Key('immo_besitz_${b.name}'),
@@ -145,7 +153,8 @@ class _ImmobilienState extends State<ImmobilienApp> {
             ),
             title: Text('${h['modell']} · ${h['lage']}'),
             subtitle: Text(
-              '${h['etagen']} ${context.t('Etagen')} · ${h['wohnungen']} ${context.t('Wohnungen')}\n'
+              '${h['etagen']} ${context.t('Etagen')} · '
+              '${Zustand.zahl(h['haus_ganz']) > 0 ? context.t('Ganzes Haus') : '${h['wohnungen']} ${context.t('Wohnungen')}'}\n'
               '${h['frei']} ${context.t('frei')} · ${h['vermietet']} ${context.t('vermietet')} · '
               '${h['selbst']} ${context.t('selbst bewohnt')} · ${h['spieler']} ${context.t('Spielereigentum')}'
               '${Zustand.zahl(h['ab_preis']) > 0 ? '\n${context.t('ab')} ${_cr(Zustand.zahl(h['ab_preis']).round())} CR' : ''}',
@@ -298,7 +307,8 @@ class _HausAnsicht extends StatelessWidget {
             : (wer == 'spieler' ? Neon.pink : Neon.cyan),
       ),
       title: Text(
-        '${w['stock']}.${w['nr']} · ${w['name']} · ${Zustand.zahl(w['flaeche']).round()} m²',
+        '${w['stock'] == 0 ? context.t('Ganzes Haus') : '${w['stock']}.${w['nr']}'} · '
+        '${w['name']} · ${Zustand.zahl(w['flaeche']).round()} m²',
       ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

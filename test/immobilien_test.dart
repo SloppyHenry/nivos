@@ -67,6 +67,11 @@ void main() {
     });
     await ruhig(t);
     expect(find.byKey(const Key('immo_haus_slums/h@0,0')), findsOneWidget);
+    await t.tap(find.byKey(const Key('immo_haeuser')));
+    await ruhig(t);
+    expect(find.byKey(const Key('immo_haus_$_haus')), findsNothing);
+    await t.tap(find.byKey(const Key('immo_haeuser')));
+    await ruhig(t);
     await t.tap(find.byKey(const Key('immo_besitz_frei')));
     await ruhig(t);
     expect(find.byKey(const Key('immo_haus_slums/h@0,0')), findsNothing);
