@@ -69,6 +69,7 @@ flutter:
   uses-material-design: true
   assets:
     - assets/monitor_atlas_maske.png
+    - assets/immobilien/
   # The game's fonts (SIL Open Font License, see assets/fonts/*-OFL.txt).
   fonts:
     - family: Pixel
