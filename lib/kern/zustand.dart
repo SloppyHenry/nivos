@@ -48,6 +48,13 @@ class Zustand {
   /// Own apartment as the server prepared it for the app (`wohnung_stand`).
   Map<String, dynamic> wohnung = {};
 
+  /// Property market: all buildings (`immobilien` without `haus`).
+  List<Map<String, dynamic>> immobilien = [];
+
+  /// Apartments of the building [immobilienHaus] (`immobilien` with `haus`).
+  List<Map<String, dynamic>> immobilienWohnungen = [];
+  String immobilienHaus = '';
+
   /// Taxi price to a goal `{meter, preis, ziel}` (`taxi_preis`); empty without an offer.
   Map<String, dynamic> taxiAngebot = {};
 
@@ -126,6 +133,13 @@ class Zustand {
         angekommen = r['angekommen'] == 1 ? karte(r['ziel']) : {};
       case 'wohnung_stand':
         wohnung = karte(n['stand']);
+      case 'immobilien':
+        if ('${n['haus']}'.isEmpty) {
+          immobilien = liste(n['liste']);
+        } else {
+          immobilienHaus = '${n['haus']}';
+          immobilienWohnungen = liste(n['liste']);
+        }
       case 'taxi_preis':
         taxiAngebot = karte(n['angebot']);
       case 'taxi_los':
