@@ -69,6 +69,28 @@ class Zustand {
   /// Stations and tracks (`musik_katalog`), empty until asked for.
   Map<String, dynamic> musikKatalog = {};
 
+  /// Own pets as the server prepared them for the app (`haustier_stand.tiere`:
+  /// `{zeit, liste, max, vorrat}`); empty until asked for or without pets section.
+  Map<String, dynamic> tiere = {};
+
+  /// The stored section `tiere` of `zustand` (`{liste: [{id, art, name, ort, hunger,
+  /// zuneigung, stand, …}]}`), shown until `haustier_stand` arrives.
+  Map<String, dynamic> tiereRoh = {};
+
+  /// Shops and vending machines (`laeden`: `{an, preis_prozent, orte, arten}`); empty until
+  /// asked for or on servers without shops.
+  Map<String, dynamic> laeden = {};
+
+  /// Where the own car is, from `auto_orten` (`{x, z, yaw, geparkt, modell}`); empty otherwise.
+  Map<String, dynamic> autoOrt = {};
+
+  /// Requests whose refusal must not show as the app-wide error (by `anfrage_id`, the
+  /// request type as value), e.g. optional fetches older servers do not know.
+  final Map<int, String> leise = {};
+
+  /// Refusals of [leise] requests by request type.
+  final Map<String, String> fehlerZu = {};
+
   /// The goal that was reached last (shown once), empty otherwise.
   Map<String, dynamic> angekommen = {};
   String fehler = '';
@@ -87,6 +109,7 @@ class Zustand {
         if (z['leben'] is Map) leben = karte(z['leben']);
         if (z['handy'] is Map) handy = karte(z['handy']);
         if (z['musik'] is Map) _musik(karte(z['musik']));
+        if (z['tiere'] is Map) tiereRoh = karte(z['tiere']);
         // The running route, so an app opened later shows the same as the game.
         if (z['navi'] is Map) {
           final r = karte(z['navi']);
@@ -158,7 +181,21 @@ class Zustand {
       case 'taxi_los':
         taxiFahrt = karte(n['fahrt'])..remove('punkte');
         taxiAngebot = {};
+      case 'haustier_stand':
+        tiere = karte(n['tiere']);
+      case 'laeden':
+        laeden = karte(n['laeden']);
+        fehlerZu.remove('laeden_holen');
+      case 'auto_ort':
+        autoOrt = karte(n['ort']);
       case 'fehler':
+        final typ = leise.remove(
+          n['anfrage_id'] is num ? zahl(n['anfrage_id']) : -1,
+        );
+        if (typ != null) {
+          fehlerZu[typ] = '${n['text']}';
+          return true;
+        }
         fehler = '${n['text']}';
         return true;
       default:
@@ -223,6 +260,54 @@ class Zustand {
     final zehntel = zahl(tarif['preis_zehntel_kwh']);
     return (wh * zehntel + 9999) ~/ 10000;
   }
+
+  /// Pets in the app's form, each with `zeit` (Unix seconds its needs were settled at): from
+  /// `haustier_stand`, else from the stored section (without rates and actions).
+  List<Map<String, dynamic>> get tierListe {
+    if (tiere.isNotEmpty) {
+      final zeit = tiere['zeit'];
+      return [
+        for (final t in liste(tiere['liste'])) {...t, 'zeit': zeit},
+      ];
+    }
+    return [
+      for (final t in liste(tiereRoh['liste']))
+        {
+          'id': t['id'],
+          'art': t['art'],
+          'art_name': t['art'],
+          'name': t['name'],
+          'aufenthalt': t['ort'],
+          'wohnt_in_wohnung': t['art'] != 'esel',
+          'hunger': t['hunger'],
+          'zuneigung': t['zuneigung'],
+          'zeit': t['stand'],
+          'seit': t['seit'],
+          'aktionen': const [],
+          'futter': const [],
+        },
+    ];
+  }
+
+  /// Shops on: the answer to `laeden_holen`, else `leben.laeden`, else assumed on.
+  bool get laedenAn {
+    final an = laeden['an'] ?? karte(leben['laeden'])['an'];
+    return an != false;
+  }
+
+  List<Map<String, dynamic>> get ladenOrte => liste(laeden['orte']);
+  List<Map<String, dynamic>> get ladenArten => liste(laeden['arten']);
+
+  /// Ids of bought clothes and records (`leben.sammlung`).
+  List<String> get sammlung => [
+    for (final s in (leben['sammlung'] as List?) ?? const []) '$s',
+  ];
+
+  /// Goods of all shop kinds by id (for names of the collection).
+  Map<String, Map<String, dynamic>> get waren => {
+    for (final a in ladenArten)
+      for (final w in liste(a['sortiment'])) '${w['id']}': w,
+  };
 
   int get ansehen => zahl(karte(leben['ruf'])['ansehen']);
   int get strassenruf => zahl(karte(leben['ruf'])['strassenruf']);

@@ -5,9 +5,28 @@ import '../os/thema.dart';
 import '../os/umgebung.dart';
 
 /// What you carry: stacks with their sale value; sell one piece or throw it away. The same
-/// actions as the inventory in the game (I).
-class InventarApp extends StatelessWidget {
+/// actions as the inventory in the game (I). Below, the collection: clothes and records bought
+/// in the shops, which stay yours.
+class InventarApp extends StatefulWidget {
   const InventarApp({super.key});
+
+  @override
+  State<InventarApp> createState() => _InventarState();
+}
+
+class _InventarState extends State<InventarApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final n = context.nivos;
+      // Names of the collection come with the shops' goods.
+      if (n.zustand.sammlung.isNotEmpty && n.zustand.laeden.isEmpty) {
+        n.leiseAnfragen('laeden_holen');
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +87,39 @@ class InventarApp extends StatelessWidget {
               ],
             ),
           ),
+        if (z.sammlung.isNotEmpty) ..._sammlung(context, z),
       ],
     );
+  }
+
+  /// `bomber_lila` → `Bomber lila` while the shops' names are not there.
+  static String _lesbar(String id) {
+    final t = id.replaceAll('_', ' ');
+    return t.isEmpty ? t : '${t[0].toUpperCase()}${t.substring(1)}';
+  }
+
+  List<Widget> _sammlung(BuildContext context, Zustand z) {
+    final waren = z.waren;
+    return [
+      ListTile(
+        key: const Key('sammlung'),
+        title: Text(
+          context.t('Sammlung'),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        subtitle: Text(context.t('Kleidung und Platten aus den Läden')),
+      ),
+      for (final id in z.sammlung)
+        ListTile(
+          key: Key('sammlung_$id'),
+          dense: true,
+          leading: Icon(switch (waren[id]?['art']) {
+            'platte' => Icons.album,
+            'kleidung' => Icons.checkroom,
+            _ => Icons.style,
+          }, color: Neon.pink),
+          title: Text('${waren[id]?['name'] ?? _lesbar(id)}'),
+        ),
+    ];
   }
 }

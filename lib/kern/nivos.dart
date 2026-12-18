@@ -238,17 +238,20 @@ class Nivos extends ChangeNotifier {
     await tresor.schreiben('geraet', {'sperrbildschirm': an});
   }
 
-  /// Sends a request; the server's answer arrives as events.
-  void anfragen(String typ, [Map<String, Object?> felder = const {}]) {
+  /// Sends a request; the server's answer arrives as events. Returns its `anfrage_id`.
+  int anfragen(String typ, [Map<String, Object?> felder = const {}]) {
+    final id = ++_anfrage;
     leitung
-        .senden({
-          'typ': typ,
-          'anfrage_id': ++_anfrage,
-          'spieler_id': '',
-          ...felder,
-        })
+        .senden({'typ': typ, 'anfrage_id': id, 'spieler_id': '', ...felder})
         // A lost connection reports itself through the event stream.
         .catchError((Object _) {});
+    return id;
+  }
+
+  /// A request whose refusal lands in [Zustand.fehlerZu] instead of the app-wide error, for
+  /// fetches an older server may not know.
+  void leiseAnfragen(String typ, [Map<String, Object?> felder = const {}]) {
+    zustand.leise[anfragen(typ, felder)] = typ;
   }
 
   void einstellen(String schluessel, Object? wert) =>

@@ -8,6 +8,7 @@ import '../os/thema.dart';
 import '../os/umgebung.dart';
 import 'eauto.dart';
 import 'karte3d.dart';
+import 'laeden.dart';
 import 'navi_schritte.dart';
 
 /// Navigation on a 3D city map: buildings, roads, you, your car, the charging stations and the
@@ -41,6 +42,8 @@ class _NaviState extends State<NaviApp> {
       final n = context.nivos;
       if (n.zustand.plan.isEmpty) n.anfragen('stadtplan_holen');
       n.anfragen('ort_holen');
+      // Shops for the map and the list; older servers without shops refuse quietly.
+      n.leiseAnfragen('laeden_holen');
     });
     _ort = Timer.periodic(const Duration(seconds: 3), (_) {
       if (mounted) context.nivos.anfragen('ort_holen');
@@ -56,6 +59,24 @@ class _NaviState extends State<NaviApp> {
   void _ziel(Map<String, dynamic> wo, String name) => context.nivos.anfragen(
     'navi_ziel',
     {'x': wo['x'], 'z': wo['z'], 'name': name},
+  );
+
+  void _laeden() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    builder: (c) => ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(c).size.height * 0.75,
+      ),
+      child: SafeArea(
+        child: LaedenAnsicht(
+          ziel: (l) {
+            _ziel(l, '${l['name']}');
+            Navigator.pop(c);
+          },
+        ),
+      ),
+    ),
   );
 
   void _bewegt(void Function() was) => setState(() {
@@ -192,6 +213,12 @@ class _NaviState extends State<NaviApp> {
                         route: route,
                         ich: _ort2(z.ort),
                         auto: auto['abgestellt'] == true ? _ort2(auto) : null,
+                        autoYaw: (auto['yaw'] as num?)?.toDouble(),
+                        laeden: [
+                          for (final l in z.laedenAn ? z.ladenOrte : const [])
+                            if (_ort2(l) case final o?)
+                              (p: o, offen: l['offen'] == true),
+                        ],
                         version: _version,
                       ),
                     ),
@@ -242,6 +269,13 @@ class _NaviState extends State<NaviApp> {
                   avatar: const Icon(Icons.directions_car, size: 18),
                   label: Text(context.t('Mein Auto')),
                   onPressed: () => _ziel(auto, context.t('Mein Auto')),
+                ),
+              if (z.laedenAn && z.fehlerZu['laeden_holen'] == null)
+                ActionChip(
+                  key: const Key('navi_laeden'),
+                  avatar: const Icon(Icons.storefront, size: 18),
+                  label: Text(context.t('Läden')),
+                  onPressed: _laeden,
                 ),
               if (naechste != null)
                 ActionChip(

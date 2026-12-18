@@ -4,6 +4,7 @@ import '../apps/auftraege.dart';
 import '../apps/eauto.dart';
 import '../apps/einstellungen.dart';
 import '../apps/extras.dart';
+import '../apps/haustier.dart';
 import '../apps/jobs.dart';
 import '../apps/kamera.dart';
 import '../apps/kontakte.dart';
@@ -119,6 +120,12 @@ final Map<String, AppEintrag> apps = {
     Icons.apartment,
     Neon.cyan,
     () => const ImmobilienApp(),
+  ),
+  'haustier': AppEintrag(
+    'Haustiere',
+    Icons.pets,
+    Neon.gelb,
+    () => const HaustierApp(),
   ),
   'rechner': AppEintrag(
     'Rechner',

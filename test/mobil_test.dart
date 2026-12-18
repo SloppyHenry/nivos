@@ -12,12 +12,14 @@ Map<String, dynamic> eauto({
   bool abgestellt = true,
   double x = 104,
   double z = 6,
+  String modell = 'platzhalter',
 }) => {
   'id': 'eauto',
   'typ': 'eauto',
-  'modell': 'platzhalter',
+  'modell': modell,
   'x': x,
   'z': z,
+  'yaw': 1.57,
   'akku': wh * 100 ~/ 40000,
   'akku_max': 40000.0,
   'wh': wh,
@@ -421,6 +423,94 @@ void main() {
     await ruhig(t);
     expect(find.byKey(const Key('taxi_bezahlt')), findsOneWidget);
     expect(find.byKey(const Key('taxi_angebot')), findsNothing);
+    await beenden(t, nivos);
+  });
+
+  testWidgets('own car: locate, navigate there, tow after asking', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitAuto(ersatz, eauto(modell: 'car_jdm_coupe'));
+    ersatz.nachricht({
+      'typ': 'ort',
+      'anfrage_id': 2,
+      'ort': {'x': 104.0, 'z': 306.0, 'yaw': 0.0, 'modus': 1},
+    });
+    await ruhig(t);
+    await oeffnen(t, 'eauto');
+    expect(find.byKey(const Key('mein_auto')), findsOneWidget);
+    expect(find.text('JDM-Coupé'), findsOneWidget);
+    expect(find.text('Abgestellt'), findsOneWidget);
+    expect(find.text('0.3 km von dir'), findsOneWidget);
+
+    await t.tap(find.byKey(const Key('eauto_orten')));
+    expect(ersatz.gesendet.last['typ'], 'auto_orten');
+    ersatz.nachricht({
+      'typ': 'auto_ort',
+      'spieler_id': 'k1',
+      'anfrage_id': ersatz.gesendet.last['anfrage_id'],
+      'ort': {
+        'x': 104.0,
+        'z': 6.0,
+        'yaw': 1.57,
+        'geparkt': 1,
+        'modell': 'car_jdm_coupe',
+      },
+    });
+    await ruhig(t);
+    expect(find.text('Gefunden: blinkt und hupt'), findsOneWidget);
+    await t.tap(find.byKey(const Key('eauto_gefunden_ziel')));
+    var m = ersatz.gesendet.last;
+    expect(
+      [m['typ'], m['x'], m['z'], m['name']],
+      ['navi_ziel', 104.0, 6.0, 'Mein Auto'],
+    );
+
+    // Towing asks first; cancelling sends nothing.
+    final vorher = ersatz.gesendet.length;
+    await t.tap(find.byKey(const Key('eauto_abschleppen')));
+    await t.pumpAndSettle();
+    expect(find.textContaining('25 CR Bargeld'), findsOneWidget);
+    await t.tap(find.text('Abbrechen'));
+    await t.pumpAndSettle();
+    expect(ersatz.gesendet.length, vorher);
+    await t.tap(find.byKey(const Key('eauto_abschleppen')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('abschleppen_ja')));
+    await t.pumpAndSettle();
+    m = ersatz.gesendet.last;
+    expect(m['typ'], 'auto_holen');
+    ersatz.nachricht({
+      'typ': 'fehler',
+      'code': 'auto',
+      'text': 'Dein Auto steht schon vor deiner Wohnung',
+      'anfrage_id': m['anfrage_id'],
+    });
+    await ruhig(t);
+    expect(
+      find.text('Dein Auto steht schon vor deiner Wohnung'),
+      findsOneWidget,
+    );
+    // Towed: the car stands somewhere else now.
+    ersatz.nachricht({
+      'typ': 'leben_geaendert',
+      'leben': {
+        ...leben(),
+        'fahrzeuge': [eauto(modell: 'car_jdm_coupe', x: 104, z: 300)],
+      },
+    });
+    await ruhig(t);
+    expect(find.text('0.0 km von dir'), findsOneWidget);
+    await beenden(t, nivos);
+  });
+
+  testWidgets('a car being driven shows on the road, no goal button', (
+    t,
+  ) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitAuto(ersatz, eauto(abgestellt: false));
+    await ruhig(t);
+    await oeffnen(t, 'eauto');
+    expect(find.text('Unterwegs'), findsOneWidget);
+    expect(find.byKey(const Key('eauto_hin')), findsNothing);
     await beenden(t, nivos);
   });
 }
