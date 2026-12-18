@@ -101,32 +101,7 @@ class _EAutoState extends State<EAutoApp> with Sekundentakt {
           ),
         ),
         const SizedBox(height: 12),
-        ListTile(
-          leading: Icon(
-            abgestellt ? Icons.local_parking : Icons.directions_car,
-          ),
-          title: Text(
-            context.t(abgestellt ? 'Abgestellt' : 'Unterwegs'),
-            key: const Key('eauto_ort'),
-          ),
-          subtitle: Text(
-            ort.isEmpty || !abgestellt
-                ? '${(auto['x'] as num? ?? 0).round()} / ${(auto['z'] as num? ?? 0).round()}'
-                : '${context.strecke(abstandM(ort, auto))} ${context.t('von dir')}',
-          ),
-          trailing: abgestellt
-              ? IconButton(
-                  key: const Key('eauto_hin'),
-                  tooltip: context.t('Hinführen'),
-                  icon: const Icon(Icons.navigation),
-                  onPressed: () => n.anfragen('navi_ziel', {
-                    'x': auto['x'],
-                    'z': auto['z'],
-                    'name': context.t('Mein Auto'),
-                  }),
-                )
-              : null,
-        ),
+        _MeinAuto(auto: auto, abgestellt: abgestellt, ort: ort),
         if (l.isNotEmpty) ...[
           ListTile(
             leading: const Icon(Icons.ev_station, color: Neon.cyan),
@@ -145,6 +120,162 @@ class _EAutoState extends State<EAutoApp> with Sekundentakt {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Display name of the game's car model (`car_jdm_coupe` …).
+String modellName(Object? modell) {
+  final id = '${modell ?? ''}';
+  const bekannt = {'car_jdm_coupe': 'JDM-Coupé', 'platzhalter': 'E-Auto'};
+  if (bekannt[id] != null) return bekannt[id]!;
+  final teile = id.replaceFirst(RegExp('^car_'), '').split('_');
+  return [
+    for (final t in teile)
+      if (t.isNotEmpty) '${t[0].toUpperCase()}${t.substring(1)}',
+  ].join(' ');
+}
+
+/// Tow fee of the game's tow service (PROTOCOL.md, `auto_holen`), for the button only.
+const abschleppPreis = 25;
+
+/// The own car: model, parked or on the road, how far; locate it (it blinks and honks in the
+/// game) and tow it to the kerb near home.
+class _MeinAuto extends StatelessWidget {
+  const _MeinAuto({
+    required this.auto,
+    required this.abgestellt,
+    required this.ort,
+  });
+  final Map<String, dynamic> auto;
+  final bool abgestellt;
+  final Map<String, dynamic> ort;
+
+  Future<void> _abschleppen(BuildContext context) async {
+    final n = context.nivos;
+    final ja = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(context.t('Abschleppen')),
+        content: Text(context.t('abschleppen_frage')),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(context.t('Abbrechen')),
+          ),
+          FilledButton(
+            key: const Key('abschleppen_ja'),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text('${context.t('Abschleppen')} ($abschleppPreis CR)'),
+          ),
+        ],
+      ),
+    );
+    if (ja == true) n.anfragen('auto_holen');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final n = context.nivos;
+    final z = n.zustand;
+    final gefunden = z.autoOrt;
+    final modell = modellName(auto['modell']);
+    return Card(
+      key: const Key('mein_auto'),
+      margin: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListTile(
+            title: Text(
+              context.t('Mein Auto'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            subtitle: modell.isEmpty
+                ? null
+                : Text(modell, key: const Key('eauto_modell')),
+          ),
+          ListTile(
+            leading: Icon(
+              abgestellt ? Icons.local_parking : Icons.directions_car,
+            ),
+            title: Text(
+              context.t(abgestellt ? 'Abgestellt' : 'Unterwegs'),
+              key: const Key('eauto_ort'),
+            ),
+            subtitle: Text(
+              ort.isEmpty || !abgestellt
+                  ? '${(auto['x'] as num? ?? 0).round()} / ${(auto['z'] as num? ?? 0).round()}'
+                  : '${context.strecke(abstandM(ort, auto))} ${context.t('von dir')}',
+              key: const Key('eauto_entfernung'),
+            ),
+            trailing: abgestellt
+                ? IconButton(
+                    key: const Key('eauto_hin'),
+                    tooltip: context.t('Hinführen'),
+                    icon: const Icon(Icons.navigation),
+                    onPressed: () => n.anfragen('navi_ziel', {
+                      'x': auto['x'],
+                      'z': auto['z'],
+                      'name': context.t('Mein Auto'),
+                    }),
+                  )
+                : null,
+          ),
+          if (gefunden['x'] is num && gefunden['z'] is num)
+            ListTile(
+              key: const Key('eauto_gefunden'),
+              leading: const Icon(Icons.wifi_tethering, color: Neon.gruen),
+              title: Text(
+                context.t(
+                  gefunden['geparkt'] == 1
+                      ? 'Gefunden: blinkt und hupt'
+                      : 'Gefunden: wird gerade gefahren',
+                ),
+              ),
+              subtitle: Text(
+                ort.isEmpty
+                    ? '${(gefunden['x'] as num).round()} / ${(gefunden['z'] as num).round()}'
+                    : '${context.strecke(abstandM(ort, gefunden))} ${context.t('von dir')}',
+              ),
+              trailing: TextButton(
+                key: const Key('eauto_gefunden_ziel'),
+                onPressed: () => n.anfragen('navi_ziel', {
+                  'x': gefunden['x'],
+                  'z': gefunden['z'],
+                  'name': context.t('Mein Auto'),
+                }),
+                child: Text(context.t('Als Navi-Ziel')),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  key: const Key('eauto_orten'),
+                  icon: const Icon(Icons.wifi_tethering),
+                  label: Text(context.t('Orten')),
+                  onPressed: () {
+                    z.autoOrt = {};
+                    n.anfragen('auto_orten');
+                  },
+                ),
+                OutlinedButton.icon(
+                  key: const Key('eauto_abschleppen'),
+                  icon: const Icon(Icons.car_repair),
+                  label: Text(
+                    '${context.t('Abschleppen')} ($abschleppPreis CR)',
+                  ),
+                  onPressed: () => _abschleppen(context),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
