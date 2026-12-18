@@ -1,3 +1,5 @@
+import 'einrichtung_daten.dart';
+
 /// What the app shows: the sections the server sent last (docs/companion/PROTOCOL.md of the
 /// game). No game rules here; the server decides everything.
 class Zustand {
@@ -48,6 +50,9 @@ class Zustand {
   /// Own apartment as the server prepared it for the app (`wohnung_stand`).
   Map<String, dynamic> wohnung = {};
 
+  /// Furniture catalog, storage, own apartments and dry runs (shop and furnishing apps).
+  final einrichtung = EinrichtungDaten();
+
   /// Property market: all buildings (`immobilien` without `haus`).
   List<Map<String, dynamic>> immobilien = [];
 
@@ -77,6 +82,10 @@ class Zustand {
 
   /// Takes over one server message; true if something may have changed.
   bool anwenden(Map<String, dynamic> n) {
+    if (einrichtung.anwenden(n)) {
+      fehler = '';
+      return true;
+    }
     switch (n['typ']) {
       case 'zustand':
         final z = karte(n['zustand']);

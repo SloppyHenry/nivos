@@ -1,0 +1,228 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:nivos/kern/zustand.dart';
+
+import 'app_test.dart' show beenden, oeffnen, ruhig, starten;
+import 'besitz_test.dart' show wohnungStand;
+import 'hilfe/ersatz.dart';
+
+Future<void> mitApps(Ersatz ersatz) async {
+  ersatz.nachricht({
+    'typ': 'handy_geaendert',
+    'handy': handy({
+      'installiert': ['einstellungen', 'status', 'store', 'wohnung', 'shop'],
+    }),
+  });
+}
+
+Map<String, dynamic> katalog({List<Map<String, dynamic>> lager = const []}) => {
+  'typ': 'moebel_katalog',
+  'katalog': {
+    'max_menge': 10,
+    'farben': ['standard', 'cyan'],
+    'angebote': [
+      {
+        'teil': 'stuhl_holz',
+        'name': 'Stuhl Holz',
+        'kategorie': 'moebel',
+        'untergruppe': 'sofa',
+        'stil': 'standard',
+        'montage': 'boden',
+        'preis': 60,
+        'erloes': 42,
+        'breite': 0.5,
+        'tiefe': 0.5,
+        'hoehe': 0.9,
+        'weg': 'beide',
+        'selten': false,
+      },
+      {
+        'teil': 'aquarium_neon',
+        'name': 'Aquarium Neon',
+        'kategorie': 'neon_space',
+        'untergruppe': 'deko',
+        'stil': 'luxus',
+        'montage': 'boden',
+        'preis': 590,
+        'erloes': 413,
+        'breite': 1.2,
+        'tiefe': 0.48,
+        'hoehe': 1.38,
+        'weg': 'online',
+        'selten': true,
+      },
+    ],
+    'lager': lager,
+  },
+};
+
+const stuhlImLager = {
+  'teil': 'stuhl_holz',
+  'farbe': 'standard',
+  'anzahl': 2,
+  'name': 'Stuhl Holz',
+  'montage': 'boden',
+  'breite': 0.5,
+  'tiefe': 0.5,
+  'erloes': 42,
+};
+
+void main() {
+  test('storage follows catalog and apartment answers', () {
+    final z = Zustand();
+    z.anwenden(katalog(lager: [stuhlImLager]));
+    expect(z.einrichtung.bestand('stuhl_holz'), 2);
+    z.anwenden({
+      ...wohnungStand(),
+      'lager': [
+        {'teil': 'stuhl_holz', 'farbe': 'standard', 'anzahl': 1},
+      ],
+    });
+    expect(z.einrichtung.bestand('stuhl_holz'), 1);
+    expect(z.einrichtung.lager.first['name'], 'Stuhl Holz', reason: 'names kept');
+    expect(z.wohnung['moebel'], isNotEmpty);
+    z.anwenden({
+      'typ': 'wohnung_pruefung',
+      'ergebnis': {
+        'fehler': 'Dort steht schon etwas',
+        'kosten': 0,
+        'erstattung': 0,
+      },
+    });
+    expect(z.einrichtung.pruefung['fehler'], 'Dort steht schon etwas');
+  });
+
+  testWidgets('shop: search, buy two, sell one from storage', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'shop');
+    expect(ersatz.typen(), contains('moebel_katalog_holen'));
+    ersatz.nachricht(katalog());
+    await ruhig(t);
+    expect(find.byKey(const Key('shop_aquarium_neon')), findsOneWidget);
+    await t.enterText(find.byKey(const Key('shop_suche')), 'stuhl');
+    await ruhig(t);
+    expect(find.byKey(const Key('shop_aquarium_neon')), findsNothing);
+    await t.tap(find.byKey(const Key('shop_stuhl_holz')));
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const Key('menge_mehr')));
+    await ruhig(t);
+    expect(find.text('120 CR'), findsOneWidget);
+    await t.tap(find.byKey(const Key('kaufen')));
+    await t.pumpAndSettle();
+    final kauf = ersatz.gesendet.last;
+    expect(
+      [
+        kauf['typ'],
+        kauf['aktion']['art'],
+        kauf['aktion']['teil'],
+        kauf['aktion']['menge'],
+      ],
+      ['wohnung_aendern', 'kaufen', 'stuhl_holz', 2],
+    );
+    ersatz.nachricht(katalog(lager: [stuhlImLager]));
+    await ruhig(t);
+    await t.tap(find.text('Mein Lager (2)'));
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('lager_verkaufen_stuhl_holz')));
+    expect(ersatz.gesendet.last['aktion'], {
+      'art': 'lager_verkaufen',
+      'teil': 'stuhl_holz',
+      'farbe': 'standard',
+      'menge': 1,
+    });
+    await beenden(t, nivos);
+  });
+
+  testWidgets('shop: not enough cash keeps buying off', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'shop');
+    ersatz.nachricht(katalog());
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('shop_aquarium_neon')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('zu_wenig')), findsOneWidget);
+    final knopf = t.widget<FilledButton>(find.byKey(const Key('kaufen')));
+    expect(knopf.onPressed, isNull);
+    await beenden(t, nivos);
+  });
+
+  testWidgets('furnish: place from storage after the game says yes', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    expect(
+      ersatz.typen(),
+      containsAll(['wohnung_holen', 'wohnungen_holen', 'moebel_katalog_holen']),
+    );
+    ersatz.nachricht(wohnungStand());
+    ersatz.nachricht(katalog(lager: [stuhlImLager]));
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('lager_stuhl_holz')));
+    await ruhig(t);
+    final frage = ersatz.gesendet.last;
+    expect(
+      [frage['typ'], frage['aktion']['art']],
+      ['wohnung_pruefen', 'setzen'],
+    );
+    expect(
+      t.widget<FilledButton>(find.byKey(const Key('geist_setzen'))).onPressed,
+      isNull,
+      reason: 'nothing before the answer',
+    );
+    ersatz.nachricht({
+      'typ': 'wohnung_pruefung',
+      'ergebnis': {
+        'fehler': 'Dort steht schon etwas',
+        'kosten': 0,
+        'erstattung': 0,
+      },
+    });
+    await ruhig(t);
+    expect(find.text('Dort steht schon etwas'), findsOneWidget);
+    await t.tap(find.byKey(const Key('geist_drehen')));
+    await ruhig(t);
+    expect(ersatz.gesendet.last['aktion']['rot'], 1);
+    ersatz.nachricht({
+      'typ': 'wohnung_pruefung',
+      'ergebnis': {'fehler': '', 'kosten': 0, 'erstattung': 0},
+    });
+    await ruhig(t);
+    expect(find.textContaining('aus dem Lager'), findsOneWidget);
+    await t.tap(find.byKey(const Key('geist_setzen')));
+    await ruhig(t);
+    final setzen = ersatz.gesendet.last;
+    expect(
+      [setzen['typ'], setzen['aktion']['art'], setzen['aktion']['teil']],
+      ['wohnung_aendern', 'setzen', 'stuhl_holz'],
+    );
+    await beenden(t, nivos);
+  });
+
+  testWidgets('furnish: store a piece, empty storage leads to the shop', (
+    t,
+  ) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    ersatz.nachricht(wohnungStand());
+    ersatz.nachricht(katalog());
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('grundriss')));
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('stueck_einlagern')));
+    expect(ersatz.gesendet.last['aktion'], {'art': 'einlagern', 'uid': 'm1'});
+    await ruhig(t);
+    await t.ensureVisible(find.byKey(const Key('zum_shop')));
+    await t.tap(find.byKey(const Key('zum_shop')));
+    await ruhig(t);
+    await ruhig(t);
+    expect(find.byKey(const Key('shop_suche')), findsOneWidget);
+    await beenden(t, nivos);
+  });
+}

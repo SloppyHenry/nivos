@@ -73,6 +73,7 @@ flutter:
     - assets/monitor_atlas_maske.png
     - assets/immobilien/
     - assets/sender/
+    - assets/moebel/
   # The game's fonts (SIL Open Font License, see assets/fonts/*-OFL.txt).
   fonts:
     - family: Pixel
