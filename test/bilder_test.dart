@@ -13,6 +13,8 @@ import 'package:nivos/kern/nivos.dart';
 import 'package:nivos/kern/tresor.dart';
 
 import 'hilfe/ersatz.dart';
+import 'haustier_test.dart' show haustierStand, tier;
+import 'laeden_test.dart' show laedenAntwort;
 import 'musik_test.dart' show katalogBild, standBild;
 import 'mobil_test.dart'
     show eauto, gebaeudeBild, mitAuto, routeBild, stadtplanBild;
@@ -173,7 +175,10 @@ void main() {
     await tippen('zelle_verliebt');
     await bild('8_kamera');
     await tippen('zurueck');
-    await mitAuto(ersatz, eauto(wh: 13200, x: 104, z: 20));
+    await mitAuto(
+      ersatz,
+      eauto(wh: 13200, x: 104, z: 20, modell: 'car_jdm_coupe'),
+    );
     ersatz.nachricht(stadtplanBild());
     ersatz.nachricht({
       'typ': 'ort',
@@ -192,7 +197,65 @@ void main() {
     await ruhig();
     ersatz.nachricht(gebaeudeBild());
     await ruhig();
+    ersatz.nachricht(laedenAntwort());
     await bild('14_navi');
+    await tippen('navi_laeden');
+    await t.pumpAndSettle();
+    await bild('14b_navi_laeden');
+    await tippen('laden_info_kleidung@200_200');
+    await bild('14c_laden_sortiment');
+    await t.tapAt(const Offset(200, 60));
+    await t.pumpAndSettle();
+    await tippen('zurueck');
+    await tippen('app_eauto');
+    ersatz.nachricht({
+      'typ': 'auto_ort',
+      'anfrage_id': 30,
+      'ort': {
+        'x': 104.0,
+        'z': 20.0,
+        'yaw': 0.0,
+        'geparkt': 1,
+        'modell': 'car_jdm_coupe',
+      },
+    });
+    await ruhig();
+    await t.drag(find.byKey(const Key('mein_auto')), const Offset(0, -300));
+    await bild('12b_mein_auto');
+    await tippen('zurueck');
+    ersatz.nachricht({
+      'typ': 'handy_geaendert',
+      'handy': handy({
+        'installiert': ['einstellungen', 'status', 'store', 'haustier'],
+      }),
+    });
+    final jetzt = DateTime(2026, 12, 7, 20, 15).millisecondsSinceEpoch ~/ 1000;
+    ersatz.nachricht(
+      haustierStand([
+        tier(name: 'Bello', laune: 'froh', hunger: 18, zuneigung: 92),
+        tier(
+          id: 't2',
+          art: 'katze',
+          name: 'Mia',
+          aufenthalt: 'dabei',
+          laune: 'hungrig',
+          hunger: 74,
+          zuneigung: 55,
+        ),
+        tier(
+          id: 't3',
+          art: 'esel',
+          name: 'Grauchen',
+          laune: 'traurig',
+          hunger: 35,
+          zuneigung: 12,
+          aktionen: ['umbenennen', 'fuettern'],
+        ),
+      ], zeit: jetzt),
+    );
+    await ruhig();
+    await tippen('app_haustier');
+    await bild('17_haustiere');
     await tippen('zurueck');
     ersatz.nachricht({
       'typ': 'handy_geaendert',
