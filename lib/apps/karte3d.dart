@@ -199,12 +199,20 @@ class Karte3dMaler extends CustomPainter {
     required this.ich,
     required this.auto,
     required this.version,
+    this.autoYaw,
+    this.laeden = const [],
   });
   final KartenDaten daten;
   final Kamera kamera;
   final List<Offset> route;
   final Offset? ich;
   final Offset? auto;
+
+  /// Facing of the parked car (radians, as the game's yaw); null draws no heading.
+  final double? autoYaw;
+
+  /// Shops and vending machines; open ones glow.
+  final List<({Offset p, bool offen})> laeden;
 
   /// Changes whenever the camera moved (the camera object stays the same).
   final int version;
@@ -262,7 +270,10 @@ class Karte3dMaler extends CustomPainter {
     for (final s in daten.saeulen) {
       _saeule(canvas, b, s);
     }
-    if (auto != null) _marke(canvas, b, auto!, Neon.gruen, 4);
+    for (final l in laeden) {
+      _laden(canvas, b, l.p, l.offen);
+    }
+    if (auto != null) _auto(canvas, b, auto!);
     if (ich != null) _marke(canvas, b, ich!, Neon.gelb, 2);
   }
 
@@ -341,6 +352,50 @@ class Karte3dMaler extends CustomPainter {
     canvas.drawCircle(kopf, 4, Paint()..color = Neon.cyan);
   }
 
+  /// A small diamond on a short post.
+  void _laden(Canvas canvas, Blick b, Offset s, bool offen) {
+    final o = b.punkt((x: s.dx, y: 6, z: s.dy));
+    if (o == null) return;
+    final farbe = offen ? Neon.gelb : Neon.textMatt;
+    final raute = Path()
+      ..moveTo(o.dx, o.dy - 5)
+      ..lineTo(o.dx + 4, o.dy)
+      ..lineTo(o.dx, o.dy + 5)
+      ..lineTo(o.dx - 4, o.dy)
+      ..close();
+    if (offen) {
+      canvas.drawPath(
+        raute,
+        Paint()
+          ..color = farbe.withValues(alpha: 0.5)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      );
+    }
+    canvas.drawPath(raute, Paint()..color = farbe);
+  }
+
+  /// The parked own car: a marker with a short line where its front points.
+  void _auto(Canvas canvas, Blick b, Offset p) {
+    final yaw = autoYaw;
+    if (yaw != null) {
+      // Godot yaw: forward is -z turned by yaw.
+      final vorn = p + Offset(-sin(yaw), -cos(yaw)) * 6;
+      final a = b.punkt((x: p.dx, y: 4, z: p.dy));
+      final c = b.punkt((x: vorn.dx, y: 4, z: vorn.dy));
+      if (a != null && c != null) {
+        canvas.drawLine(
+          a,
+          c,
+          Paint()
+            ..color = Neon.gruen
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round,
+        );
+      }
+    }
+    _marke(canvas, b, p, Neon.gruen, 4);
+  }
+
   void _marke(Canvas canvas, Blick b, Offset p, Color farbe, double hoehe) {
     final o = b.punkt((x: p.dx, y: hoehe, z: p.dy));
     if (o == null) return;
@@ -360,5 +415,7 @@ class Karte3dMaler extends CustomPainter {
       alt.daten != daten ||
       alt.route != route ||
       alt.ich != ich ||
-      alt.auto != auto;
+      alt.auto != auto ||
+      alt.autoYaw != autoYaw ||
+      alt.laeden.length != laeden.length;
 }
