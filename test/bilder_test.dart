@@ -205,6 +205,22 @@ void main() {
     await tippen('app_musik');
     ersatz.nachricht(katalogBild());
     await ruhig();
+    final ort = t.element(find.byKey(const Key('musik_jetzt')));
+    await t.runAsync(() async {
+      for (final id in [
+        'nachtschicht',
+        'neon84',
+        'blaue_stunde',
+        'klavierbar',
+        'orbit',
+        'kino',
+        'pixelpark',
+        'untergrund',
+      ]) {
+        await precacheImage(AssetImage('assets/sender/sender_$id.png'), ort);
+      }
+    });
+    await ruhig();
     await bild('15_musik_radio');
     await t.tap(find.text('Mediathek'));
     await ruhig();

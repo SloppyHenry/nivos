@@ -167,6 +167,15 @@ Color _farbe(Object? hex) {
   return v == null || t.length != 6 ? Neon.violett : Color(0xff000000 | v);
 }
 
+/// The station's logo (assets/sender), [ersatz] for stations without one.
+Widget _logo(Object? id, double groesse, Widget ersatz) => Image.asset(
+  'assets/sender/sender_$id.png',
+  key: Key('musik_logo_$id'),
+  width: groesse,
+  height: groesse,
+  errorBuilder: (_, _, _) => ersatz,
+);
+
 String _zeit(int ms) {
   final s = ms ~/ 1000;
   return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
@@ -220,6 +229,10 @@ class _JetztLaeuft extends StatelessWidget {
             const SizedBox(height: 4),
             Row(
               children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: _logo(m['sender'], 64, const SizedBox.shrink()),
+                ),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -449,7 +462,7 @@ class _Sender extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       mainAxisSpacing: 10,
       crossAxisSpacing: 10,
-      childAspectRatio: 1.5,
+      childAspectRatio: 1.3,
       children: [
         for (final s in z.musikSender)
           _SenderKarte(
@@ -513,10 +526,14 @@ class _SenderKarte extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(
-                  aktiv ? Icons.graphic_eq : Icons.radio,
-                  color: farbe,
-                  size: 18,
+                _logo(
+                  s['id'],
+                  76,
+                  Icon(
+                    aktiv ? Icons.graphic_eq : Icons.radio,
+                    color: farbe,
+                    size: 18,
+                  ),
                 ),
                 const Spacer(),
                 Text(
