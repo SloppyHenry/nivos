@@ -15,7 +15,8 @@ import '../apps/inventar.dart';
 import '../apps/navi.dart';
 import '../apps/immobilien.dart';
 import '../apps/taxi.dart';
-import '../apps/wohnung.dart';
+import '../apps/einrichten.dart';
+import '../apps/shop.dart';
 import '../apps/status.dart';
 import '../apps/store.dart';
 import 'thema.dart';
@@ -110,10 +111,16 @@ final Map<String, AppEintrag> apps = {
     () => const InventarApp(),
   ),
   'wohnung': AppEintrag(
-    'Wohnung',
+    'Einrichten',
     Icons.weekend,
     Neon.pink,
-    () => const WohnungApp(),
+    () => const EinrichtenApp(),
+  ),
+  'shop': AppEintrag(
+    'Nivo Shop',
+    Icons.shopping_bag,
+    Neon.gelb,
+    () => const ShopApp(),
   ),
   'immobilien': AppEintrag(
     'Immobilien',

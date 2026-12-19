@@ -84,7 +84,7 @@ void main() {
       [weg['typ'], weg['aktion']['art'], weg['aktion']['uid']],
       ['wohnung_aendern', 'entfernen', 'm1'],
     );
-    await t.ensureVisible(find.byKey(const Key('flaechen_wand')));
+    await t.scrollUntilVisible(find.byKey(const Key('flaechen_wand')), 200);
     await ruhig(t);
     await t.tap(find.byKey(const Key('flaechen_wand')));
     await ruhig(t);

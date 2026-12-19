@@ -63,6 +63,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
       _bannerWeg?.cancel();
       _bannerWeg = Timer(const Duration(seconds: 4), n.bannerWeg);
     }
+    final wunsch = n.appWunsch;
+    if (wunsch != null) {
+      n.appWunsch = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _oeffnen(wunsch);
+      });
+    }
     final akzent = farbe(handy['akzent']);
     final app = apps[_app];
     return PopScope(

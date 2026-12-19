@@ -1,3 +1,5 @@
+import 'texte_einrichten.dart';
+
 /// Interface texts. German is the original; English falls back to it.
 const _de = {
   'Konto_Geld': 'Konto',
@@ -341,5 +343,6 @@ const _en = {
   'Kleidung und Platten aus den Läden': 'Clothes and records from the shops',
 };
 
-String uebersetzen(String sprache, String text) =>
-    sprache == 'en' ? _en[text] ?? text : _de[text] ?? text;
+String uebersetzen(String sprache, String text) => sprache == 'en'
+    ? _en[text] ?? enEinrichten[text] ?? text
+    : _de[text] ?? text;

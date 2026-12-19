@@ -273,6 +273,14 @@ class Nivos extends ChangeNotifier {
     }
   }
 
+  /// An app wants another one opened (e.g. the furnishing app the shop); the shell takes it.
+  String? appWunsch;
+
+  void appOeffnen(String app) {
+    appWunsch = app;
+    notifyListeners();
+  }
+
   void bannerWeg() {
     banner = null;
     notifyListeners();
