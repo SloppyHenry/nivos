@@ -4,7 +4,7 @@ import '../os/thema.dart';
 import '../os/umgebung.dart';
 
 /// Visits of the own home: who may come in (only me, contacts, everyone), who rings at the
-/// door now (open it from the phone) and inviting a contact. The game decides; this only asks.
+/// door now (open it from the phone), inviting a contact and ringing at a contact's home. The game decides; this only asks.
 class BesuchKarte extends StatelessWidget {
   const BesuchKarte({super.key, required this.recht});
 
@@ -70,13 +70,26 @@ class BesuchKarte extends StatelessWidget {
             dense: true,
             leading: const Icon(Icons.person_outline),
             title: Text('${k['name'] ?? k['id']}'),
-            trailing: TextButton(
-              key: Key('einladen_${k['id']}'),
-              onPressed: () => n.anfragen('besuch', {
-                'aktion': 'einlassen',
-                'besucher': k['id'],
-              }),
-              child: Text(context.t('Einladen')),
+            trailing: Wrap(
+              spacing: 4,
+              children: [
+                TextButton(
+                  key: Key('einladen_${k['id']}'),
+                  onPressed: () => n.anfragen('besuch', {
+                    'aktion': 'einlassen',
+                    'besucher': k['id'],
+                  }),
+                  child: Text(context.t('Einladen')),
+                ),
+                TextButton(
+                  key: Key('klingeln_${k['id']}'),
+                  onPressed: () => n.anfragen('besuch', {
+                    'aktion': 'klingeln',
+                    'besitzer': k['id'],
+                  }),
+                  child: Text(context.t('Klingeln')),
+                ),
+              ],
             ),
           ),
       ],
