@@ -153,7 +153,7 @@ class _TaxiState extends State<TaxiApp> {
             ),
             const SizedBox(height: 4),
             Text(
-              '${context.strecke(Zustand.zahl(a['meter']).toDouble())} · $preis CR',
+              '${context.strecke(Zustand.zahl(a['meter']).toDouble())} · ${context.geld(preis)}',
             ),
             const SizedBox(height: 10),
             FilledButton.icon(
@@ -162,7 +162,7 @@ class _TaxiState extends State<TaxiApp> {
               onPressed: reicht ? () => _bestellen(ziel) : null,
               label: Text(
                 reicht
-                    ? '${context.t('Bestellen')} · $preis CR'
+                    ? '${context.t('Bestellen')} · ${context.geld(preis)}'
                     : context.t('Bargeld reicht nicht'),
               ),
             ),
@@ -181,7 +181,7 @@ class _TaxiState extends State<TaxiApp> {
       child: ListTile(
         leading: const Icon(Icons.local_taxi, color: Neon.gelb),
         title: Text(
-          '${context.t('Bezahlt')}: ${ziel['name'] ?? context.t('Ziel')} · ${Zustand.zahl(f['preis'])} CR',
+          '${context.t('Bezahlt')}: ${ziel['name'] ?? context.t('Ziel')} · ${context.geld(Zustand.zahl(f['preis']))}',
         ),
         subtitle: Text(
           context.t('Dein Taxi kommt. Im Spiel mit E einsteigen.'),

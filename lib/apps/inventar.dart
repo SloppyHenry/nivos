@@ -42,49 +42,92 @@ class _InventarState extends State<InventarApp> {
       0,
       (s, p) => s + Zustand.zahl(p['preis']) * Zustand.zahl(p['anzahl']),
     );
+    Widget glasZeile(Color kante, Widget child, {double abstand = 8}) =>
+        Container(
+          margin: EdgeInsets.only(bottom: abstand),
+          decoration: glas(context, kante, radius: 12, staerke: 0.35),
+          child: Material(type: MaterialType.transparency, child: child),
+        );
     return ListView(
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 16),
       children: [
         if (z.fehler.isNotEmpty)
-          ListTile(
-            leading: const Icon(Icons.info_outline, color: Neon.pink),
-            title: Text(z.fehler),
+          glasZeile(
+            Neon.pink,
+            ListTile(
+              leading: const Icon(Icons.info_outline, color: Neon.pink),
+              title: Text(z.fehler),
+            ),
           ),
-        ListTile(
-          title: Text('${posten.length} / 12 ${context.t('Plätze')}'),
-          subtitle: Text('${context.t('Wert')}: $wert CR'),
+        glasZeile(
+          Neon.violett,
+          ListTile(
+            leading: const Icon(Icons.backpack_outlined, color: Neon.cyan),
+            title: Text(
+              '${posten.length} / 12 ${context.t('Plätze')}',
+              style: const TextStyle(fontWeight: FontWeight.w500),
+            ),
+            subtitle: Text(
+              '${context.t('Wert')}: ${context.geld(wert)}',
+              style: const TextStyle(
+                fontFamily: Schrift.mono,
+                color: Neon.gelb,
+              ),
+            ),
+          ),
+          abstand: 10,
         ),
         if (posten.isEmpty)
           ListTile(title: Text(context.t('Du trägst nichts bei dir.'))),
         for (final p in posten)
-          ListTile(
-            key: Key('posten_${p['id']}'),
-            leading: CircleAvatar(
-              backgroundColor: Neon.cyan.withValues(alpha: 0.18),
-              child: Text('${Zustand.zahl(p['anzahl'])}'),
-            ),
-            title: Text('${p['name'] ?? p['id']}'),
-            subtitle: Text(
-              Zustand.zahl(p['preis']) > 0
-                  ? '${Zustand.zahl(p['preis'])} CR ${context.t('pro Stück')}'
-                  : context.t('Unverkäuflich'),
-            ),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (Zustand.zahl(p['preis']) > 0)
-                  IconButton(
-                    key: Key('verkaufen_${p['id']}'),
-                    tooltip: context.t('Verkaufen'),
-                    icon: const Icon(Icons.sell, color: Neon.gruen),
-                    onPressed: () => aktion('verkaufen', p['id']),
+          glasZeile(
+            Zustand.zahl(p['preis']) > 0 ? Neon.cyan : Neon.violett,
+            ListTile(
+              key: Key('posten_${p['id']}'),
+              leading: CircleAvatar(
+                backgroundColor: Neon.cyan.withValues(alpha: 0.18),
+                child: Text(
+                  '×${Zustand.zahl(p['anzahl'])}',
+                  style: const TextStyle(
+                    fontFamily: Schrift.mono,
+                    fontSize: 12,
                   ),
-                IconButton(
-                  key: Key('wegwerfen_${p['id']}'),
-                  tooltip: context.t('Wegwerfen'),
-                  icon: const Icon(Icons.delete_outline),
-                  onPressed: () => aktion('wegwerfen', p['id']),
                 ),
-              ],
+              ),
+              title: Text(
+                '${p['name'] ?? p['id']}',
+                style: const TextStyle(fontWeight: FontWeight.w500),
+              ),
+              subtitle: Text(
+                Zustand.zahl(p['preis']) > 0
+                    ? '${context.geld(Zustand.zahl(p['preis']))} ${context.t('pro Stück')}'
+                    : context.t('Unverkäuflich'),
+                style: TextStyle(
+                  fontFamily: Schrift.mono,
+                  fontSize: 12,
+                  color: Zustand.zahl(p['preis']) > 0
+                      ? Neon.gelb
+                      : Neon.textMatt,
+                ),
+              ),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (Zustand.zahl(p['preis']) > 0)
+                    IconButton(
+                      key: Key('verkaufen_${p['id']}'),
+                      tooltip: context.t('Verkaufen'),
+                      icon: const Icon(Icons.sell, color: Neon.gruen),
+                      onPressed: () => aktion('verkaufen', p['id']),
+                    ),
+                  IconButton(
+                    key: Key('wegwerfen_${p['id']}'),
+                    tooltip: context.t('Wegwerfen'),
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => aktion('wegwerfen', p['id']),
+                  ),
+                ],
+              ),
             ),
           ),
         if (z.sammlung.isNotEmpty) ..._sammlung(context, z),

@@ -142,12 +142,12 @@ class _Job extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     [
-                      '${Zustand.zahl(j['lohn'])} CR',
+                      context.geld(Zustand.zahl(j['lohn'])),
                       _zeit(Zustand.zahl(j['dauer'])),
                       if (ansehen != 0)
                         '${context.t('Ansehen')} ${plus(ansehen)}',
                       if (strasse != 0)
-                        '${context.t('Straße')} ${plus(strasse)}',
+                        '${context.t('Straßenruf')} ${plus(strasse)}',
                     ].join(' · '),
                     style: TextStyle(
                       fontFamily: Schrift.mono,

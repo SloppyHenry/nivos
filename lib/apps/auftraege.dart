@@ -191,12 +191,12 @@ class _Karte extends StatelessWidget {
                 ),
               ),
               Text(
-                '${Zustand.zahl(a['lohn'])} CR',
+                context.geld(Zustand.zahl(a['lohn'])),
                 style: TextStyle(
                   fontFamily: Schrift.mono,
                   fontSize: 16,
                   color: Neon.gruen,
-                  shadows: textLeuchten(Neon.gruen, 0.5),
+                  shadows: textLeuchten(Neon.gruen, 0.4),
                 ),
               ),
             ],
@@ -214,7 +214,7 @@ class _Karte extends StatelessWidget {
                 '${context.t('für')} ${a['nehmer_name'] ?? a['nehmer']}',
               context.t('status_$status'),
               if (a['von'] != ich)
-                '${context.t('Auszahlung')} ${Zustand.nachGebuehr(Zustand.zahl(a['lohn']))} CR',
+                '${context.t('Auszahlung')} ${context.geld(Zustand.nachGebuehr(Zustand.zahl(a['lohn'])))}',
               if (!rest.isNegative) '${context.t('noch')} ${_dauer(rest)}',
             ].join(' · '),
             style: Theme.of(context).textTheme.bodySmall,
@@ -262,8 +262,9 @@ class _Buchung extends StatelessWidget {
       child: Text(
         [
           '${context.t(art)}${titel.isEmpty ? '' : ' „$titel“'}: '
-              '${betrag > 0 ? '+' : ''}$betrag CR',
-          if (gebuehr > 0) '$gebuehr CR ${context.t('Marktgebühr')}',
+              '${betrag > 0 ? '+' : ''}${context.geld(betrag)}',
+          if (gebuehr > 0)
+            '${context.geld(gebuehr)} ${context.t('Marktgebühr')}',
         ].join(' · '),
         key: const Key('markt_buchung'),
         style: TextStyle(color: betrag > 0 ? Neon.gruen : Neon.gelb),
@@ -341,18 +342,18 @@ class _FormularState extends State<_Formular> {
               controller: _lohn,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
-                labelText: context.t('Lohn in CR'),
+                labelText: context.t('Lohn in Gelt'),
                 helperText:
-                    '${context.t('Wird sofort aus deinem Bargeld treuhänderisch zurückgelegt')} (${z.bar} CR)',
+                    '${context.t('Wird sofort aus deinem Bargeld treuhänderisch zurückgelegt')} (${context.geld(z.bar)})',
               ),
               onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: 8),
             Text(
               [
-                '${context.t('Kosten')}: ${lohn + gebuehr} CR '
-                    '($lohn CR ${context.t('Lohn')} + $gebuehr CR ${context.t('Einstellgebühr, nicht erstattet')})',
-                '${context.t('Auszahlung an den Auftragnehmer')}: ${Zustand.nachGebuehr(lohn)} CR '
+                '${context.t('Kosten')}: ${context.geld(lohn + gebuehr)} '
+                    '(${context.geld(lohn)} ${context.t('Lohn')} + ${context.geld(gebuehr)} ${context.t('Einstellgebühr, nicht erstattet')})',
+                '${context.t('Auszahlung an den Auftragnehmer')}: ${context.geld(Zustand.nachGebuehr(lohn))} '
                     '(${Zustand.auszahlProzent} % ${context.t('Marktgebühr')})',
               ].join('\n'),
               key: const Key('auftrag_gebuehr'),

@@ -42,6 +42,18 @@ extension NivosKontext on BuildContext {
     return '$h12:$m ${h < 12 ? 'AM' : 'PM'}';
   }
 
+  /// Formats [betrag] as currency matching the game: "1.250 Gelt" (DE) or "1,250 CR" (EN).
+  String geld(num betrag) =>
+      geldText('${zustand.handy['sprache'] ?? 'de'}', betrag);
+
+  /// Formats a decimal price such as a charging tariff ("0,60 Gelt" / "0.60 CR").
+  String geldDezimal(double betrag) {
+    final sprache = '${zustand.handy['sprache'] ?? 'de'}';
+    final text = betrag.toStringAsFixed(2);
+    if (sprache == 'en') return '$text CR';
+    return '${text.replaceAll('.', ',')} Gelt';
+  }
+
   /// A distance in the phone's units.
   String strecke(double meter) {
     if (zustand.handy['einheiten'] == 'imperial') {
@@ -49,4 +61,19 @@ extension NivosKontext on BuildContext {
     }
     return '${(meter / 1000).toStringAsFixed(1)} km';
   }
+}
+
+/// Language-aware currency formatter matching `UiFormat.money()` in the game.
+String geldText(String sprache, num betrag) {
+  final n = betrag.round();
+  final negativ = n < 0;
+  var ziffern = '${n.abs()}';
+  final trenn = sprache == 'en' ? ',' : '.';
+  var out = '';
+  while (ziffern.length > 3) {
+    out = '$trenn${ziffern.substring(ziffern.length - 3)}$out';
+    ziffern = ziffern.substring(0, ziffern.length - 3);
+  }
+  final zahl = '${negativ ? '-' : ''}$ziffern$out';
+  return sprache == 'en' ? '$zahl CR' : '$zahl Gelt';
 }

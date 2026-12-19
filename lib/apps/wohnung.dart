@@ -79,7 +79,7 @@ class _WohnungState extends State<WohnungApp> {
             child: ListTile(
               title: Text('${stueck['name']}'),
               subtitle: Text(
-                '${context.t('Verkauf')}: ${Zustand.zahl(stueck['erloes'])} CR',
+                '${context.t('Verkauf')}: ${context.geld(Zustand.zahl(stueck['erloes']))}',
               ),
               trailing: FilledButton.tonal(
                 key: const Key('stueck_verkaufen'),
@@ -130,7 +130,7 @@ class _WohnungState extends State<WohnungApp> {
             title: Text('${o['name']}'),
             trailing: o['id'] == id
                 ? const Icon(Icons.check, color: Neon.gruen)
-                : Text('${Zustand.zahl(o['preis'])} CR'),
+                : Text(context.geld(Zustand.zahl(o['preis']))),
             onTap: o['id'] == id
                 ? null
                 : () =>

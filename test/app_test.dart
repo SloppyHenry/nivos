@@ -281,7 +281,7 @@ void main() {
     expect(ersatz.gesendet.last['merken'], 0);
     await zurueck();
     await oeffnen(t, 'status');
-    expect(find.text('200 CR bar · 50 CR Konto'), findsOneWidget);
+    expect(find.text('200 Gelt bar · 50 Gelt Konto'), findsOneWidget);
     expect(find.text('1.5 km'), findsOneWidget);
     await t.scrollUntilVisible(find.byKey(const Key('inventar_pommes')), 200);
     expect(find.text('Pommes-Tüte'), findsOneWidget);

@@ -294,7 +294,7 @@ void main() {
     await oeffnen(t, 'laden');
     ersatz.nachricht(stadtplan());
     await ruhig(t);
-    expect(find.text('0.60 CR / kWh'), findsOneWidget);
+    expect(find.text('0,60 Gelt / kWh'), findsOneWidget);
     expect(find.byKey(const Key('laden_s2')), findsNothing);
     await t.tap(find.byKey(const Key('laden_s1')));
     expect(ersatz.gesendet.last['typ'], 'laden_starten');
@@ -405,7 +405,7 @@ void main() {
       },
     });
     await ruhig(t);
-    expect(find.text('Bestellen · 23 CR'), findsOneWidget);
+    expect(find.text('Bestellen · 23 Gelt'), findsOneWidget);
     await t.tap(find.byKey(const Key('taxi_bestellen')));
     final bestellt = ersatz.gesendet.last;
     expect([bestellt['typ'], bestellt['name']], ['taxi_fahrt', 'WG-Zimmer']);
@@ -468,7 +468,7 @@ void main() {
     final vorher = ersatz.gesendet.length;
     await t.tap(find.byKey(const Key('eauto_abschleppen')));
     await t.pumpAndSettle();
-    expect(find.textContaining('25 CR Bargeld'), findsOneWidget);
+    expect(find.textContaining('25 Gelt Bargeld'), findsOneWidget);
     await t.tap(find.text('Abbrechen'));
     await t.pumpAndSettle();
     expect(ersatz.gesendet.length, vorher);

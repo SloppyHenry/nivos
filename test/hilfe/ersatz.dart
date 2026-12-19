@@ -124,7 +124,7 @@ Map<String, dynamic> leben({Map<String, dynamic>? schicht}) => {
 Map<String, dynamic> handy([Map<String, dynamic> aenderung = const {}]) => {
   'hintergrund': 'standard',
   'modus': 'dunkel',
-  'akzent': '#7b5cff',
+  'akzent': '#a05cff',
   'schrift': 'normal',
   'anordnung': [],
   'sprache': 'de',

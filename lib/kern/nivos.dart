@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../os/umgebung.dart' show geldText;
+
 import 'anmeldung.dart';
 import 'leitung.dart';
 import 'musik_wiedergabe.dart';
@@ -420,7 +422,13 @@ class Nivos extends ChangeNotifier {
         );
       }
     } else if (n['typ'] == 'geld_geaendert' && Zustand.zahl(n['betrag']) > 0) {
-      neu = Meldung('status', 'Geld', '+${n['betrag']} CR', jetzt());
+      final sprache = '${zustand.handy['sprache'] ?? 'de'}';
+      neu = Meldung(
+        'status',
+        'Geld',
+        '+${geldText(sprache, Zustand.zahl(n['betrag']))}',
+        jetzt(),
+      );
     }
     if (neu == null) return;
     final je = Zustand.karte(zustand.handy['benachrichtigungen']);

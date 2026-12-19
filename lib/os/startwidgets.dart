@@ -34,12 +34,12 @@ class StartWidget extends StatelessWidget {
       child: switch (id) {
         'w.uhr' => _uhr(context),
         'w.geld' => _zwei(context, 'Geld', [
-          ('${context.zustand.bar} CR', context.t('bar')),
-          ('${context.zustand.konto} CR', context.t('Konto_Geld')),
+          (context.geld(context.zustand.bar), context.t('bar')),
+          (context.geld(context.zustand.konto), context.t('Konto_Geld')),
         ]),
         'w.ruf' => _zwei(context, 'Ruf', [
           ('${context.zustand.ansehen}', context.t('Ansehen')),
-          ('${context.zustand.strassenruf}', context.t('Straße')),
+          ('${context.zustand.strassenruf}', context.t('Straßenruf')),
         ]),
         'w.schicht' => _schicht(context),
         'w.post' => _post(context),
@@ -75,10 +75,13 @@ class StartWidget extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               context.uhrzeit(jetzt.hour * 60 + jetzt.minute),
-              style: pixelStil(
-                Theme.of(context).colorScheme.onSurface,
-                groesse: 40,
-              ).copyWith(shadows: textLeuchten(_farbe)),
+              style: TextStyle(
+                fontFamily: Schrift.mono,
+                fontWeight: FontWeight.w500,
+                fontSize: 38,
+                color: Theme.of(context).colorScheme.onSurface,
+                shadows: textLeuchten(_farbe, 0.45),
+              ),
             ),
           ),
         ),

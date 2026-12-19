@@ -534,7 +534,7 @@ class _AppSeite extends StatelessWidget {
               trailing: Text(
                 preis == 0
                     ? context.t('Kostenlos')
-                    : '$preis CR${z.gekauft(id) ? ' · ${context.t('Gekauft')}' : ''}',
+                    : '${context.geld(preis)}${z.gekauft(id) ? ' · ${context.t('Gekauft')}' : ''}',
               ),
             ),
           SwitchListTile(

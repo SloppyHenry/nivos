@@ -434,20 +434,30 @@ class Kachel extends StatelessWidget {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color.lerp(Neon.nacht, farbe, 0.28)!, Neon.nacht],
+        colors: [
+          Color.lerp(Neon.nebel, farbe, 0.24)!,
+          Color.lerp(Neon.nacht, Neon.nebel, 0.25)!,
+        ],
       ),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(groesse * 0.27),
-        side: BorderSide(color: farbe, width: 1.6),
+        borderRadius: BorderRadius.circular(groesse * 0.26),
+        side: BorderSide(color: farbe.withValues(alpha: 0.72), width: 1.2),
       ),
-      shadows: leuchten(farbe, 0.8 * hell),
+      shadows: leuchten(farbe, 0.65 * hell),
     ),
     alignment: Alignment.center,
-    child: PixelSymbol(
-      id,
-      farbe: farbe,
-      groesse: groesse * 0.52,
-      ersatz: ersatz,
-    ),
+    child: ersatz != null
+        ? Icon(
+            ersatz,
+            size: groesse * 0.50,
+            color: Color.lerp(farbe, Neon.mond, 0.25),
+            shadows: textLeuchten(farbe, 0.5 * hell),
+          )
+        : PixelSymbol(
+            id,
+            farbe: farbe,
+            groesse: groesse * 0.52,
+            ersatz: ersatz,
+          ),
   );
 }

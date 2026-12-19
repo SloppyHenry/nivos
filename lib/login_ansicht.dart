@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'kern/leitung.dart';
+import 'os/thema.dart';
 import 'scanner_ansicht.dart';
 
 class LoginAnsicht extends StatefulWidget {
@@ -79,64 +80,141 @@ class _LoginAnsichtState extends State<LoginAnsicht> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('NivOS')),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 360),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            shrinkWrap: true,
-            children: [
-              const Padding(
-                padding: EdgeInsets.only(bottom: 12),
-                child: Text(
-                  'Starte Nivo City auf dem Computer und melde dich an. Unter '
-                  'Einstellungen → „Handy-App“ steht dann der Code: einmal scannen, '
-                  'danach folgt NivOS dir in jedes Spiel.',
-                ),
-              ),
-              FilledButton.icon(
-                key: const Key('scannen'),
-                onPressed: widget.wartet ? null : _scannen,
-                icon: const Icon(Icons.qr_code_scanner),
-                label: Text(
-                  widget.wartet ? 'Verbinde …' : 'Code aus dem Spiel scannen',
-                ),
-              ),
-              if (widget.meldung.isNotEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(
-                    widget.meldung,
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: Hintergrund(id: 'standard', akzent: Neon.violett),
+          ),
+          SafeArea(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 380),
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(18),
+                  child: Container(
+                    decoration: glas(context, Neon.violett, staerke: 0.7),
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Row(
+                              children: [
+                                Container(
+                                  width: 36,
+                                  height: 36,
+                                  decoration: glas(
+                                    context,
+                                    Neon.cyan,
+                                    radius: 10,
+                                    staerke: 0.4,
+                                  ),
+                                  child: const Icon(
+                                    Icons.smartphone,
+                                    color: Neon.cyan,
+                                    size: 20,
+                                  ),
+                                ),
+                                const SizedBox(width: 12),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'NivOS',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w500,
+                                          ),
+                                    ),
+                                    Text(
+                                      'Nivo City Companion',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.copyWith(color: Neon.textMatt),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 14),
+                            const Divider(height: 1),
+                            const SizedBox(height: 14),
+                            const Text(
+                              'Starte Nivo City auf dem Computer und melde dich an. Unter '
+                              'Einstellungen → „Handy-App“ steht dann der Code: einmal scannen, '
+                              'danach folgt NivOS dir in jedes Spiel.',
+                            ),
+                            const SizedBox(height: 16),
+                            FilledButton.icon(
+                              key: const Key('scannen'),
+                              onPressed: widget.wartet ? null : _scannen,
+                              icon: const Icon(Icons.qr_code_scanner),
+                              label: Text(
+                                widget.wartet
+                                    ? 'Verbinde …'
+                                    : 'Code aus dem Spiel scannen',
+                              ),
+                            ),
+                            if (widget.meldung.isNotEmpty)
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                child: Text(
+                                  widget.meldung,
+                                  style: TextStyle(
+                                    color: Theme.of(context).colorScheme.error,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 8),
+                            ExpansionTile(
+                              key: const Key('ohne_code'),
+                              tilePadding: EdgeInsets.zero,
+                              title: const Text(
+                                'Ohne Code anmelden (Name und Passwort)',
+                              ),
+                              childrenPadding: const EdgeInsets.only(top: 8),
+                              children: [
+                                _feld('code', _code, 'Einladungscode'),
+                                _feld('name', _name, 'Name oder E-Mail'),
+                                _feld(
+                                  'passwort',
+                                  _passwort,
+                                  'Passwort',
+                                  geheim: true,
+                                ),
+                                _feld(
+                                  'serverpasswort',
+                                  _serverPasswort,
+                                  'Serverpasswort (falls nötig)',
+                                  geheim: true,
+                                ),
+                                FilledButton(
+                                  key: const Key('verbinden'),
+                                  onPressed: widget.wartet ? null : _los,
+                                  child: Text(
+                                    widget.wartet ? 'Verbinde …' : 'Verbinden',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ExpansionTile(
-                key: const Key('ohne_code'),
-                title: const Text('Ohne Code anmelden (Name und Passwort)'),
-                childrenPadding: const EdgeInsets.only(top: 8),
-                children: [
-                  _feld('code', _code, 'Einladungscode'),
-                  _feld('name', _name, 'Name oder E-Mail'),
-                  _feld('passwort', _passwort, 'Passwort', geheim: true),
-                  _feld(
-                    'serverpasswort',
-                    _serverPasswort,
-                    'Serverpasswort (falls nötig)',
-                    geheim: true,
-                  ),
-                  FilledButton(
-                    key: const Key('verbinden'),
-                    onPressed: widget.wartet ? null : _los,
-                    child: Text(widget.wartet ? 'Verbinde …' : 'Verbinden'),
-                  ),
-                ],
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

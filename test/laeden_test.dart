@@ -195,7 +195,7 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('laden_detail')), findsOneWidget);
     expect(find.text('Bomberjacke Lila'), findsOneWidget);
-    expect(find.text('144 CR'), findsOneWidget);
+    expect(find.text('144 Gelt'), findsOneWidget);
     expect(find.text('ab Ansehen 40'), findsOneWidget);
     expect(find.textContaining('Preise 120 %'), findsOneWidget);
     await t.tap(find.byKey(const Key('laden_zurueck')));

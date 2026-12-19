@@ -44,13 +44,13 @@ class _LadenState extends State<LadenApp> with Sekundentakt {
         if (z.fehler.isNotEmpty) ListTile(title: Text(z.fehler)),
         ListTile(
           title: Text(
-            '${(zehntel / 10).toStringAsFixed(2)} CR / kWh',
+            '${context.geldDezimal(zehntel / 10)} / kWh',
             key: const Key('laden_tarif'),
           ),
           subtitle: Text(
             auto.isEmpty
                 ? context.t('Du hast kein E-Auto')
-                : '${context.t('Voll laden')}: ${z.preis(fehlt)} CR · ${context.t('Bargeld')} ${z.bar} CR',
+                : '${context.t('Voll laden')}: ${context.geld(z.preis(fehlt))} · ${context.t('Bargeld')} ${context.geld(z.bar)}',
           ),
         ),
         if (l.isNotEmpty) _laufend(context, z, max),
@@ -84,7 +84,7 @@ class _LadenState extends State<LadenApp> with Sekundentakt {
             ),
             const SizedBox(height: 8),
             Text(
-              '${context.t('bisher')} ${z.preis(jetzt - start)} / ${Zustand.zahl(l['bezahlt'])} CR',
+              '${context.t('bisher')} ${context.geld(z.preis(jetzt - start))} / ${context.geld(Zustand.zahl(l['bezahlt']))}',
             ),
             const SizedBox(height: 8),
             FilledButton.tonal(

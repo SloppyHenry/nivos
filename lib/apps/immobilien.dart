@@ -132,7 +132,7 @@ class _ImmobilienState extends State<ImmobilienApp> {
             title: Text(
               _maxPreis == 0
                   ? context.t('Preis: egal')
-                  : '${context.t('Preis bis')} ${_cr(_maxPreis.round())} CR',
+                  : '${context.t('Preis bis')} ${context.geld(_maxPreis.round())}',
             ),
             subtitle: Slider(
               key: const Key('immo_preis'),
@@ -158,7 +158,7 @@ class _ImmobilienState extends State<ImmobilienApp> {
               '${Zustand.zahl(h['haus_ganz']) > 0 ? context.t('Ganzes Haus') : '${h['wohnungen']} ${context.t('Wohnungen')}'}\n'
               '${h['frei']} ${context.t('frei')} · ${h['vermietet']} ${context.t('vermietet')} · '
               '${h['selbst']} ${context.t('selbst bewohnt')} · ${h['spieler']} ${context.t('Spielereigentum')}'
-              '${Zustand.zahl(h['ab_preis']) > 0 ? '\n${context.t('ab')} ${_cr(Zustand.zahl(h['ab_preis']).round())} CR' : ''}',
+              '${Zustand.zahl(h['ab_preis']) > 0 ? '\n${context.t('ab')} ${context.geld(Zustand.zahl(h['ab_preis']).round())}' : ''}',
             ),
             isThreeLine: true,
             onTap: () => _oeffnen('${h['haus']}'),
@@ -174,16 +174,6 @@ class _ImmobilienState extends State<ImmobilienApp> {
     _Besitz.spieler => 'Spielereigentum',
     _Besitz.meine => 'Meine',
   };
-}
-
-String _cr(num betrag) {
-  var text = '${betrag.round()}';
-  var out = '';
-  while (text.length > 3) {
-    out = '.${text.substring(text.length - 3)}$out';
-    text = text.substring(0, text.length - 3);
-  }
-  return '$text$out';
 }
 
 /// One building: free apartments on top, rented and owned ones below.
@@ -283,7 +273,7 @@ class _HausAnsicht extends StatelessWidget {
           key: Key('immo_kaufen_$adresse'),
           onPressed: () => handeln('kaufen', adresse),
           child: Text(
-            '${context.t('Kaufen')} ${_cr(Zustand.zahl(w['preis']))} CR',
+            '${context.t('Kaufen')} ${context.geld(Zustand.zahl(w['preis']))}',
           ),
         ),
       if (wer == 'ich' && w['stand'] == 'vermietet')
@@ -318,8 +308,8 @@ class _HausAnsicht extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '$leute\n${_cr(Zustand.zahl(w['preis']))} CR · '
-            '${context.t('Miete')} ${w['miete']} CR/h',
+            '$leute\n${context.geld(Zustand.zahl(w['preis']))} · '
+            '${context.t('Miete')} ${context.geld(Zustand.zahl(w['miete']))}/h',
           ),
           if (knoepfe.isNotEmpty) Wrap(spacing: 4, children: knoepfe),
         ],

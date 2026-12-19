@@ -20,7 +20,7 @@ const _de = {
   'system_hilfe':
       'Systemapps gehören zu NivOS und lassen sich nicht entfernen.',
   'tier_adoptieren_hilfe': 'Tiere adoptierst du im Spiel: im Tierbedarf-Laden oder bei dir in der Wohnung. Danach kannst du sie hier füttern, umbenennen und mitnehmen.',
-  'abschleppen_frage': 'Der Abschleppdienst bringt dein abgestelltes Auto an den Straßenrand nahe deiner Wohnung. Das kostet 25 CR Bargeld.',
+  'abschleppen_frage': 'Der Abschleppdienst bringt dein abgestelltes Auto an den Straßenrand nahe deiner Wohnung. Das kostet 25 Gelt Bargeld.',
 };
 
 const _en = {
@@ -42,7 +42,8 @@ const _en = {
   'bar': 'cash',
   'Konto_Geld': 'bank',
   'Ansehen': 'Reputation',
-  'Straße': 'Street',
+  'Straße': 'Street Rep',
+  'Straßenruf': 'Street Rep',
   'noch': 'left',
   'Einstellungen': 'Settings',
   'Status': 'Status',
@@ -235,6 +236,7 @@ const _en = {
   'Was möchtest du?': 'What do you want?',
   'Was soll erledigt werden?': 'What needs doing?',
   'Beschreibung (optional)': 'Description (optional)',
+  'Lohn in Gelt': 'Pay in CR',
   'Lohn in CR': 'Pay in CR',
   'Wird sofort aus deinem Bargeld treuhänderisch zurückgelegt':
       'Held in escrow from your cash right away',

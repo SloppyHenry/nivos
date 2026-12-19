@@ -28,29 +28,52 @@ class StatusApp extends StatelessWidget {
       'geraet_aendern',
       {'aktion': aktion, 'geraet': id, 'huelle': h},
     );
-    ListTile zeile(String titel, String text, String key) => ListTile(
-      title: Text(context.t(titel)),
-      subtitle: Text(text, key: Key(key)),
-    );
+    Widget karte(String titel, String text, String key, Color akzent) =>
+        Container(
+          margin: const EdgeInsets.fromLTRB(12, 6, 12, 0),
+          decoration: glas(context, akzent, radius: 12, staerke: 0.35),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              title: Text(
+                context.t(titel),
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w500,
+                  color: akzent,
+                ),
+              ),
+              subtitle: Text(
+                text,
+                key: Key(key),
+                style: const TextStyle(fontFamily: Schrift.mono, fontSize: 14),
+              ),
+            ),
+          ),
+        );
     return ListView(
+      padding: const EdgeInsets.only(top: 6, bottom: 16),
       children: [
         if (z.fehler.isNotEmpty) ListTile(title: Text(z.fehler)),
-        zeile(
+        karte(
           'Geld',
-          '${z.bar} CR ${context.t('bar')} · ${z.konto} CR ${context.t('Konto_Geld')}',
+          '${context.geld(z.bar)} ${context.t('bar')} · ${context.geld(z.konto)} ${context.t('Konto_Geld')}',
           'geld',
+          Neon.gelb,
         ),
-        zeile(
+        karte(
           'Ruf',
-          '${context.t('Ansehen')} ${z.ansehen} · ${context.t('Straße')} ${z.strassenruf}',
+          '${context.t('Ansehen')} ${z.ansehen} · ${context.t('Straßenruf')} ${z.strassenruf}',
           'ruf',
+          Neon.violett,
         ),
-        zeile(
+        karte(
           'Schicht',
           schicht == null
               ? context.t('Keine')
               : '${schicht.$1} ${context.t('noch')} ${schicht.$2 ~/ 60}:${(schicht.$2 % 60).toString().padLeft(2, '0')}',
           'schicht',
+          Neon.cyan,
         ),
         ListTile(title: Text(context.t('Besitz'))),
         if (besitz.isEmpty)
@@ -85,7 +108,7 @@ class StatusApp extends StatelessWidget {
             title: Text('${g['name'] ?? g['id']}'),
             trailing: Text('× ${Zustand.zahl(g['anzahl'])}'),
           ),
-        zeile('Gerät', z.geraet, 'geraet'),
+        karte('Gerät', z.geraet, 'geraet', Neon.violett),
         for (final g in z.handys)
           ListTile(
             key: Key('handy_${g['id']}'),

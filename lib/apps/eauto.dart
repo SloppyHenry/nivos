@@ -87,10 +87,11 @@ class _EAutoState extends State<EAutoApp> with Sekundentakt {
             '${(anteil * 100).floor()} %',
             key: const Key('eauto_prozent'),
             style: TextStyle(
-              fontFamily: Schrift.pixel,
+              fontFamily: Schrift.mono,
+              fontWeight: FontWeight.w500,
               fontSize: 40,
               color: farbe,
-              shadows: [Shadow(color: farbe, blurRadius: 12)],
+              shadows: textLeuchten(farbe, 0.5),
             ),
           ),
         ),
@@ -110,7 +111,7 @@ class _EAutoState extends State<EAutoApp> with Sekundentakt {
             ),
             subtitle: Text(
               '${context.t('bis')} ${Zustand.zahl(l['wh_ziel']) * 100 ~/ max(voll, 1)} % · '
-              '${context.t('bezahlt')} ${Zustand.zahl(l['bezahlt'])} CR',
+              '${context.t('bezahlt')} ${context.geld(Zustand.zahl(l['bezahlt']))}',
             ),
           ),
           FilledButton.tonal(
@@ -166,7 +167,9 @@ class _MeinAuto extends StatelessWidget {
           FilledButton(
             key: const Key('abschleppen_ja'),
             onPressed: () => Navigator.pop(c, true),
-            child: Text('${context.t('Abschleppen')} ($abschleppPreis CR)'),
+            child: Text(
+              '${context.t('Abschleppen')} (${context.geld(abschleppPreis)})',
+            ),
           ),
         ],
       ),
@@ -267,7 +270,7 @@ class _MeinAuto extends StatelessWidget {
                   key: const Key('eauto_abschleppen'),
                   icon: const Icon(Icons.car_repair),
                   label: Text(
-                    '${context.t('Abschleppen')} ($abschleppPreis CR)',
+                    '${context.t('Abschleppen')} (${context.geld(abschleppPreis)})',
                   ),
                   onPressed: () => _abschleppen(context),
                 ),

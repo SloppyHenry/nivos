@@ -52,9 +52,9 @@ void main() {
     final gebuehr = t
         .widget<Text>(find.byKey(const Key('auftrag_gebuehr')))
         .data!;
-    expect(gebuehr, contains('42 CR'));
-    expect(gebuehr, contains('2 CR Einstellgebühr'));
-    expect(gebuehr, contains('Auftragnehmer: 40 CR'));
+    expect(gebuehr, contains('42 Gelt'));
+    expect(gebuehr, contains('2 Gelt Einstellgebühr'));
+    expect(gebuehr, contains('Auftragnehmer: 40 Gelt'));
     await t.tap(find.byKey(const Key('auftrag_senden')));
     await t.pumpAndSettle();
     final m = ersatz.gesendet.last;
@@ -73,7 +73,7 @@ void main() {
     });
     await ruhig(t);
     expect(
-      find.text('Auszahlung „Dach bauen a1“: +79 CR · 1 CR Marktgebühr'),
+      find.text('Auszahlung „Dach bauen a1“: +79 Gelt · 1 Gelt Marktgebühr'),
       findsOneWidget,
     );
     await beenden(t, nivos);

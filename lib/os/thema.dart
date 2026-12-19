@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Colours of the game's `NeonPalette` (src/core, game repo).
+/// Colours of the game's `NeonPalette` (src/core/neon_palette.gd, game repo).
 abstract final class Neon {
   static const nacht = Color(0xff07040f);
   static const nebel = Color(0xff1a0b33);
@@ -12,35 +12,36 @@ abstract final class Neon {
   static const text = Color(0xffe9e4ff);
   static const textMatt = Color(0xff8c84b0);
   static const pink = Color(0xffff2fd0);
-  static const cyan = Color(0xff22e6ff);
-  static const violett = Color(0xff7b5cff);
-  static const gelb = Color(0xffffd38a);
-  static const gruen = Color(0xff4dffa0);
+  static const cyan = Color(0xff22e7ff);
+  static const violett = Color(0xffa05cff);
+  static const gelb = Color(0xffffe14a);
+  static const gruen = Color(0xff7cff4f);
+  static const orange = Color(0xffff6a2a);
   static const fensterWarm = Color(0xffffd38a);
   static const fensterKalt = Color(0xff8fe8ff);
   static const fensterMagenta = Color(0xffff8bf0);
 }
 
-/// Font families of the game: pixel font for titles and labels, Plex for text and values.
+/// Font families of the game: IBM Plex Sans for labels/text, IBM Plex Mono for numbers/clocks.
 abstract final class Schrift {
-  static const pixel = 'Pixel';
+  static const pixel = 'Plex';
   static const text = 'Plex';
   static const mono = 'PlexMono';
 }
 
 const akzente = [
-  '#7b5cff',
+  '#a05cff',
   '#ff2fd0',
-  '#22e6ff',
-  '#ffd38a',
-  '#4dffa0',
-  '#ff6a3d',
+  '#22e7ff',
+  '#ffe14a',
+  '#7cff4f',
+  '#ff6a2a',
 ];
 
 const hintergruende = ['standard', 'nacht', 'daemmerung', 'gitter'];
 
 /// Corner radius of app icons, tiles and panels.
-const rundung = 16.0;
+const rundung = 14.0;
 
 Color farbe(Object? hex, [Color sonst = Neon.violett]) {
   final text = '$hex';
@@ -50,34 +51,33 @@ Color farbe(Object? hex, [Color sonst = Neon.violett]) {
   return wert == null ? sonst : Color(0xff000000 | wert);
 }
 
-/// The neon glow around a shape: a tight bright halo and a wide soft one.
+/// Calm Nivo Glass glow around a panel or tile.
 List<BoxShadow> leuchten(Color c, [double staerke = 1]) => [
-  BoxShadow(color: c.withValues(alpha: 0.55 * staerke), blurRadius: 6),
   BoxShadow(
-    color: c.withValues(alpha: 0.28 * staerke),
-    blurRadius: 22,
-    spreadRadius: 1,
+    color: c.withValues(alpha: 0.24 * staerke),
+    blurRadius: 12,
+    spreadRadius: 0.5,
   ),
 ];
 
-/// The same glow for text.
+/// Subtle text accent glow (used sparingly for active clock/metrics).
 List<Shadow> textLeuchten(Color c, [double staerke = 1]) => [
-  Shadow(color: c.withValues(alpha: 0.9 * staerke), blurRadius: 4),
-  Shadow(color: c.withValues(alpha: 0.5 * staerke), blurRadius: 14),
+  Shadow(color: c.withValues(alpha: 0.42 * staerke), blurRadius: 8),
 ];
 
-/// Pixel-font label style, e.g. section titles: capitals in a neon colour.
+/// Calm Plex Sans Medium heading/label style matching the in-game Nivo Glass HUD.
 TextStyle pixelStil(Color c, {double groesse = 12, bool glow = true}) =>
     TextStyle(
-      fontFamily: Schrift.pixel,
+      fontFamily: Schrift.text,
+      fontWeight: FontWeight.w500,
       fontSize: groesse,
       color: c,
-      letterSpacing: 0.5,
+      letterSpacing: 0.35,
       height: 1.2,
-      shadows: glow ? textLeuchten(c, 0.7) : null,
+      shadows: glow ? textLeuchten(c, 0.35) : null,
     );
 
-/// A dark glass panel with a glowing neon edge.
+/// A dark Nivo Glass panel with a thin violet/accent edge and soft glow.
 ShapeDecoration glas(
   BuildContext context,
   Color kante, {
@@ -85,13 +85,14 @@ ShapeDecoration glas(
   double staerke = 0.6,
 }) {
   final dunkel = Theme.of(context).brightness == Brightness.dark;
+  final glasFuellung = Color.lerp(Neon.nacht, Neon.nebel, 0.28)!;
   return ShapeDecoration(
     color: dunkel
-        ? Neon.nebel.withValues(alpha: 0.72)
-        : Colors.white.withValues(alpha: 0.78),
+        ? glasFuellung.withValues(alpha: 0.86)
+        : Colors.white.withValues(alpha: 0.84),
     shape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: kante.withValues(alpha: 0.8), width: 1.2),
+      side: BorderSide(color: kante.withValues(alpha: 0.58), width: 1.1),
     ),
     shadows: leuchten(kante, staerke),
   );
@@ -123,22 +124,31 @@ ThemeData thema(Color akzent, Brightness hell) {
         .apply(bodyColor: text, displayColor: text)
         .copyWith(
           displayLarge: TextStyle(
-            fontFamily: Schrift.pixel,
-            fontWeight: FontWeight.w700,
-            fontSize: 64,
+            fontFamily: Schrift.mono,
+            fontWeight: FontWeight.w500,
+            fontSize: 60,
             color: text,
-            shadows: textLeuchten(akzent),
+            shadows: textLeuchten(akzent, 0.6),
           ),
         ),
     cardTheme: CardThemeData(
       color: dunkel
-          ? Neon.nebel.withValues(alpha: 0.8)
+          ? Color.lerp(Neon.nacht, Neon.nebel, 0.28)!.withValues(alpha: 0.86)
           : Colors.white.withValues(alpha: 0.9),
-      shadowColor: akzent.withValues(alpha: 0.5),
-      elevation: dunkel ? 4 : 1,
+      shadowColor: akzent.withValues(alpha: 0.28),
+      elevation: dunkel ? 2 : 1,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(rundung - 4),
+        borderRadius: BorderRadius.circular(rundung - 2),
         side: BorderSide(color: akzent.withValues(alpha: 0.45)),
+      ),
+    ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: dunkel
+          ? Color.lerp(Neon.nacht, Neon.nebel, 0.32)
+          : const Color(0xfff4f0ff),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(rundung),
+        side: BorderSide(color: akzent.withValues(alpha: 0.55)),
       ),
     ),
     chipTheme: ChipThemeData(
@@ -248,7 +258,6 @@ class _Maler extends CustomPainter {
     if (id == 'gitter') _gitter(canvas, size);
     if (id != 'nacht') _horizont(canvas, size);
     _skyline(canvas, size, zufall);
-    _zeilen(canvas, size);
   }
 
   void _sterne(Canvas canvas, Size size, math.Random r) {
@@ -326,15 +335,6 @@ class _Maler extends CustomPainter {
           canvas.drawRect(Rect.fromLTWH(x, y, 3, 4), p);
         }
       }
-    }
-  }
-
-  /// Faint scanlines, like the game's low-resolution picture.
-  void _zeilen(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = (hell ? Colors.white : Colors.black).withValues(alpha: 0.12);
-    for (var y = 0.0; y < size.height; y += 3) {
-      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), p);
     }
   }
 

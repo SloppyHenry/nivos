@@ -222,8 +222,11 @@ class _LaedenState extends State<LaedenAnsicht> {
                   title: Text('${w['name'] ?? w['id']}'),
                   subtitle: _warenInfo(context, z, w),
                   trailing: Text(
-                    '${Zustand.zahl(w['preis'])} CR',
-                    style: const TextStyle(color: Neon.gelb),
+                    context.geld(Zustand.zahl(w['preis'])),
+                    style: const TextStyle(
+                      fontFamily: Schrift.mono,
+                      color: Neon.gelb,
+                    ),
                   ),
                 ),
               ListTile(

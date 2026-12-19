@@ -14,7 +14,7 @@ class StoreApp extends StatelessWidget {
     final z = n.zustand;
     return ListView(
       children: [
-        ListTile(title: Text('${context.t('Geld')}: ${z.bar} CR')),
+        ListTile(title: Text('${context.t('Geld')}: ${context.geld(z.bar)}')),
         if (z.fehler.isNotEmpty) ListTile(title: Text(z.fehler)),
         for (final a in z.angebot)
           if (a['system'] != true && apps.containsKey(a['id']))
@@ -46,7 +46,7 @@ class StoreApp extends StatelessWidget {
     final preis = Zustand.zahl(a['preis']);
     final ab = Zustand.zahl(a['min_ansehen']);
     return [
-      preis == 0 ? context.t('Kostenlos') : '$preis CR',
+      preis == 0 ? context.t('Kostenlos') : context.geld(preis),
       if (ab > 0) '${context.t('ab Ansehen')} $ab',
     ].join(' · ');
   }
