@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../os/umgebung.dart';
 import 'nachrichten.dart';
 
-/// Contacts (players and NPCs) and the directory of players on this server.
+/// Contacts (players, NPCs and residents with their relationship) and the directory of players on this server.
 class KontakteApp extends StatefulWidget {
   const KontakteApp({super.key});
 
@@ -40,7 +40,11 @@ class _KontakteAppState extends State<KontakteApp> {
         for (final k in z.kontakte)
           ListTile(
             leading: Icon(
-              k['art'] == 'npc' ? Icons.storefront : Icons.person,
+              switch (k['art']) {
+                'npc' => Icons.storefront,
+                'bewohner' => Icons.emoji_people,
+                _ => Icons.person,
+              },
               color: k['online'] == true
                   ? Theme.of(context).colorScheme.primary
                   : null,
@@ -53,14 +57,17 @@ class _KontakteAppState extends State<KontakteApp> {
                 if (k['ansehen'] != null) '${context.t('Ruf')} ${k['ansehen']}',
               ].join(' · '),
             ),
-            onTap: k['art'] == 'npc'
+            onTap: k['art'] == 'spieler'
+                ? () => setState(() => _chat = '${k['id']}')
+                : null,
+            // Residents come and go with the relationship; the game keeps them.
+            trailing: k['art'] == 'bewohner'
                 ? null
-                : () => setState(() => _chat = '${k['id']}'),
-            trailing: IconButton(
-              key: Key('weg_${k['id']}'),
-              icon: const Icon(Icons.person_remove),
-              onPressed: () => aendern(k['id'], false),
-            ),
+                : IconButton(
+                    key: Key('weg_${k['id']}'),
+                    icon: const Icon(Icons.person_remove),
+                    onPressed: () => aendern(k['id'], false),
+                  ),
           ),
         ListTile(
           title: Text(context.t('Mitspieler')),

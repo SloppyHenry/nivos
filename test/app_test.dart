@@ -277,6 +277,9 @@ void main() {
     await zurueck();
     await oeffnen(t, 'kontakte');
     expect(find.text('Dr. Wolke'), findsOneWidget);
+    expect(find.text('Eva Lang'), findsOneWidget);
+    expect(find.textContaining('Bewohner · freundlich'), findsOneWidget);
+    expect(find.byKey(const Key('weg_bew:7')), findsNothing);
     await t.tap(find.byKey(const Key('weg_k2')));
     expect(ersatz.gesendet.last['merken'], 0);
     await zurueck();
