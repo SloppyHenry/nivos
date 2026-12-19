@@ -45,4 +45,8 @@ const enEinrichten = {
   'Türen': 'Doors',
   'Fenster': 'Windows',
   'Sonstiges': 'Other',
+  'Stimmung': 'Mood',
+  'Schilder': 'Signs',
+  'Szene speichern': 'Save scene',
+  'Neonschild': 'Neon sign',
 };

@@ -6,6 +6,15 @@ import 'app_test.dart' show beenden, oeffnen, ruhig, starten;
 import 'besitz_test.dart' show wohnungStand;
 import 'hilfe/ersatz.dart';
 
+/// Scrolls the widget with [key] into the middle of the list.
+Future<void> mitte(WidgetTester t, String key) async {
+  await Scrollable.ensureVisible(
+    t.element(find.byKey(Key(key))),
+    alignment: 0.5,
+  );
+  await t.pumpAndSettle();
+}
+
 Future<void> mitApps(Ersatz ersatz) async {
   ersatz.nachricht({
     'typ': 'handy_geaendert',
@@ -429,6 +438,83 @@ void main() {
     await ruhig(t);
     final s = ersatz.gesendet.lastWhere((m) => m['typ'] == 'wohnung_aendern');
     expect(s['aktion']['art'], 'vorlage_speichern');
+    await beenden(t, nivos);
+  });
+
+  testWidgets('mood: scenes, lamp colour and a neon sign text', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    final stand = wohnungStand();
+    final inner = Map<String, dynamic>.from(stand['stand'] as Map);
+    ersatz.nachricht({
+      ...stand,
+      'stand': {
+        ...inner,
+        'moebel': [
+          ...Zustand.liste(inner['moebel']),
+          {
+            'uid': 'l1',
+            'teil': 'lampe_x',
+            'name': 'Lampe X',
+            'nutzung': 'lampe',
+            'x': 0.0,
+            'z': 0.0,
+            'rot': 0,
+          },
+          {
+            'uid': 's1',
+            'teil': 'wand_neonschild_herz',
+            'name': 'Neonschild',
+            'nutzung': '',
+            'x': 0.0,
+            'z': 0.0,
+            'rot': 0,
+          },
+        ],
+        'licht': {
+          'l1': {'farbe': 'warm', 'hell': 70},
+        },
+        'szenen': {
+          'lesen': {'an': [], 'licht': {}},
+        },
+      },
+    });
+    await ruhig(t);
+    await mitte(t, 'stimmung');
+    await t.tap(find.byKey(const Key('stimmung')));
+    await ruhig(t);
+    Map<String, dynamic> letzte() =>
+        ersatz.gesendet.lastWhere(
+              (m) => m['typ'] == 'wohnung_aendern',
+            )['aktion']
+            as Map<String, dynamic>;
+    await mitte(t, 'szene_party');
+    await t.tap(find.byKey(const Key('szene_party')));
+    await ruhig(t);
+    expect([letzte()['art'], letzte()['name']], ['szene', 'party']);
+    expect(find.byKey(const Key('szene_lesen')), findsOneWidget);
+    await mitte(t, 'farbe_l1_pink');
+    await t.tap(find.byKey(const Key('farbe_l1_pink')));
+    await ruhig(t);
+    expect(
+      [letzte()['art'], letzte()['farbe'], letzte()['hell']],
+      ['licht', 'pink', 70],
+    );
+    await mitte(t, 'heller_l1');
+    await t.tap(find.byKey(const Key('heller_l1')));
+    await ruhig(t);
+    expect(letzte()['hell'], 90);
+    await mitte(t, 'schild_text_s1');
+    await t.enterText(find.byKey(const Key('schild_text_s1')), 'Hallo');
+    await mitte(t, 'schild_setzen_s1');
+    await t.tap(find.byKey(const Key('schild_setzen_s1')));
+    await ruhig(t);
+    expect(
+      [letzte()['art'], letzte()['text'], letzte()['uid']],
+      ['schild', 'Hallo', 's1'],
+    );
     await beenden(t, nivos);
   });
 }
