@@ -5,6 +5,7 @@ import '../os/thema.dart';
 import '../os/umgebung.dart';
 import 'einrichten_plan.dart';
 import 'einrichten_teile.dart';
+import 'einrichten_wert.dart';
 import 'moebel_bild.dart';
 
 /// "Einrichten": the own apartment from above. Pieces from the furniture storage are dragged
@@ -120,6 +121,7 @@ class _EinrichtenState extends State<EinrichtenApp> {
           adresse: z.einrichtung.adresse,
           waehlen: _wechseln,
         ),
+        WohnwertKarte(wert: Zustand.karte(w['wohnwert'])),
         if (z.fehler.isNotEmpty)
           ListTile(
             dense: true,

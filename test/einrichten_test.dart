@@ -308,4 +308,44 @@ void main() {
     expect([n['uid'], n['besitzer']], [moebel.first['uid'], '']);
     await beenden(t, nivos);
   });
+
+  testWidgets('furnish: home value with parts, tips and goals', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    final stand = wohnungStand();
+    ersatz.nachricht({
+      ...stand,
+      'stand': {
+        ...stand['stand'],
+        'wohnwert': {
+          'gesamt': 37,
+          'stufe': 'Bude',
+          'teile': [
+            {'id': 'licht', 'name': 'Licht', 'punkte': 5, 'max': 15},
+          ],
+          'bereiche': [
+            {'id': 'licht', 'name': 'Licht', 'da': false},
+          ],
+          'tipps': ['Es fehlt eine Lampe'],
+          'ziele': [
+            {
+              'id': 'erste_kueche',
+              'name': 'Erste eigene Küche',
+              'belohnung': 150,
+              'erreicht': true,
+            },
+          ],
+        },
+      },
+    });
+    await ruhig(t);
+    expect(find.textContaining('Wohnwert · Bude'), findsOneWidget);
+    await t.tap(find.byKey(const Key('wohnwert')));
+    await ruhig(t);
+    expect(find.text('Es fehlt eine Lampe'), findsOneWidget);
+    expect(find.text('150 CR'), findsOneWidget);
+    await beenden(t, nivos);
+  });
 }
