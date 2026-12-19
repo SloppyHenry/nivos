@@ -49,4 +49,6 @@ const enEinrichten = {
   'Schilder': 'Signs',
   'Szene speichern': 'Save scene',
   'Neonschild': 'Neon sign',
+  'Sammlung': 'Collection',
+  'statt': 'instead of',
 };

@@ -517,4 +517,69 @@ void main() {
     );
     await beenden(t, nivos);
   });
+
+  testWidgets('collection: daily offer, progress and trophies', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    final stand = wohnungStand();
+    ersatz.nachricht({
+      ...stand,
+      'stand': {
+        ...(stand['stand'] as Map<String, dynamic>),
+        'sammlung': {
+          'besessen': 4,
+          'gesamt': 180,
+          'tagesangebot': [
+            {
+              'teil': 'aquarium_neon',
+              'name': 'Aquarium Neon',
+              'selten': true,
+              'normal': 590,
+              'preis': 442,
+              'gekauft': false,
+            },
+            {
+              'teil': 'sofa_x',
+              'name': 'Sofa X',
+              'selten': false,
+              'normal': 300,
+              'preis': 225,
+              'gekauft': true,
+            },
+          ],
+          'stile': [
+            {'stil': 'luxus', 'besessen': 1, 'gesamt': 18},
+          ],
+          'trophaeen': [
+            {
+              'id': 'wohnwert_50',
+              'name': 'Wohnwert 50',
+              'stueck': 'Aquarium',
+              'erreicht': true,
+            },
+          ],
+        },
+      },
+    });
+    await ruhig(t);
+    await mitte(t, 'sammlung');
+    await t.tap(find.byKey(const Key('sammlung')));
+    await ruhig(t);
+    expect(find.byKey(const Key('trophae_wohnwert_50')), findsOneWidget);
+    await mitte(t, 'tageskauf_aquarium_neon');
+    await t.tap(find.byKey(const Key('tageskauf_aquarium_neon')));
+    await ruhig(t);
+    final a = ersatz.gesendet.lastWhere((m) => m['typ'] == 'wohnung_aendern');
+    expect(
+      [a['aktion']['art'], a['aktion']['teil']],
+      ['tageskauf', 'aquarium_neon'],
+    );
+    final bought = t.widget<FilledButton>(
+      find.byKey(const Key('tageskauf_sofa_x')),
+    );
+    expect(bought.onPressed, isNull, reason: 'bought today');
+    await beenden(t, nivos);
+  });
 }
