@@ -274,7 +274,12 @@ void main() {
       );
       ersatz.nachricht({...wohnungStand(), 'adresse': adr});
       await ruhig(t);
-      await t.ensureVisible(find.byKey(const Key('lager_bild_neon')));
+      await t.scrollUntilVisible(
+        find.byKey(const Key('lager_bild_neon')),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await ruhig(t);
       await t.tap(find.byKey(const Key('lager_bild_neon')));
       await ruhig(t);
       final frage = ersatz.gesendet.lastWhere(
@@ -377,6 +382,53 @@ void main() {
     await ruhig(t);
     final recht = ersatz.gesendet.lastWhere((m) => m['typ'] == 'besuch');
     expect([recht['aktion'], recht['wert']], ['recht', 'alle']);
+    await beenden(t, nivos);
+  });
+
+  testWidgets('templates: save, check and share', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    final stand = wohnungStand();
+    ersatz.nachricht({
+      ...stand,
+      'stand': {
+        ...stand['stand'],
+        'vorlagen': [
+          {'name': 'Ecke', 'moebel': []},
+        ],
+        'bericht': {
+          'gesetzt': 1,
+          'aus_lager': 1,
+          'gekauft': 0,
+          'fehlend': [
+            {'teil': 'stuhl_holz', 'preis': 60},
+          ],
+          'fehlend_preis': 60,
+          'passt_nicht': [],
+        },
+      },
+    });
+    await ruhig(t);
+    await t.ensureVisible(find.byKey(const Key('vorlagen')));
+    await t.tap(find.byKey(const Key('vorlagen')));
+    await ruhig(t);
+    expect(find.textContaining('stuhl_holz'), findsOneWidget);
+    await t.ensureVisible(find.byKey(const Key('vorlage_pruefen_Ecke')));
+    await t.tap(find.byKey(const Key('vorlage_pruefen_Ecke')));
+    await ruhig(t);
+    final a = ersatz.gesendet.lastWhere((m) => m['typ'] == 'wohnung_aendern');
+    expect(
+      [a['aktion']['art'], a['aktion']['probe']],
+      ['vorlage_anwenden', true],
+    );
+    await t.ensureVisible(find.byKey(const Key('vorlage_speichern')));
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('vorlage_speichern')));
+    await ruhig(t);
+    final s = ersatz.gesendet.lastWhere((m) => m['typ'] == 'wohnung_aendern');
+    expect(s['aktion']['art'], 'vorlage_speichern');
     await beenden(t, nivos);
   });
 }
