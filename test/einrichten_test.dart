@@ -348,4 +348,35 @@ void main() {
     expect(find.text('150 CR'), findsOneWidget);
     await beenden(t, nivos);
   });
+
+  testWidgets('visit: someone rings, open from the phone, set the right', (
+    t,
+  ) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    ersatz.nachricht(wohnungStand());
+    ersatz.nachricht({
+      'typ': 'besuch_stand',
+      'besuch': {
+        'besitzer': 'k1',
+        'ergebnis': 'klingelt',
+        'besucher': 'p2',
+        'besucher_name': 'Ben',
+      },
+    });
+    await ruhig(t);
+    await t.ensureVisible(find.byKey(const Key('oeffnen_p2')));
+    await t.tap(find.byKey(const Key('oeffnen_p2')));
+    await ruhig(t);
+    final auf = ersatz.gesendet.lastWhere((m) => m['typ'] == 'besuch');
+    expect([auf['aktion'], auf['besucher']], ['einlassen', 'p2']);
+    await t.ensureVisible(find.text('Alle'));
+    await t.tap(find.text('Alle'));
+    await ruhig(t);
+    final recht = ersatz.gesendet.lastWhere((m) => m['typ'] == 'besuch');
+    expect([recht['aktion'], recht['wert']], ['recht', 'alle']);
+    await beenden(t, nivos);
+  });
 }

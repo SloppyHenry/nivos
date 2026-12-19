@@ -16,6 +16,12 @@ class EinrichtungDaten {
   /// The home being furnished: `''` the one the player lives in, else a bought apartment.
   String adresse = '';
 
+  /// Who rings at the own door now (`besuch_stand` "klingelt"): `[{besucher, besucher_name}]`.
+  List<Map<String, dynamic>> klingeln = [];
+
+  /// Last visit news (`besuch_stand.besuch`).
+  Map<String, dynamic> besuch = {};
+
   /// Answer to the last `wohnung_pruefen`: `{fehler, kosten, erstattung}`.
   Map<String, dynamic> pruefung = {};
 
@@ -32,6 +38,11 @@ class EinrichtungDaten {
         lager = Zustand.liste(katalog['lager']);
       case 'wohnungen_liste':
         wohnungen = Zustand.liste(n['liste']);
+      case 'besuch_stand':
+        besuch = Zustand.karte(n['besuch']);
+        final wer = '${besuch['besucher']}';
+        klingeln.removeWhere((k) => k['besucher'] == wer);
+        if (besuch['ergebnis'] == 'klingelt') klingeln = [...klingeln, besuch];
       case 'wohnung_pruefung':
         pruefung = Zustand.karte(n['ergebnis']);
       case 'wohnung_stand':

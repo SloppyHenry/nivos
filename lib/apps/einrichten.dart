@@ -5,6 +5,7 @@ import '../os/thema.dart';
 import '../os/umgebung.dart';
 import 'einrichten_plan.dart';
 import 'einrichten_teile.dart';
+import 'einrichten_besuch.dart';
 import 'einrichten_wert.dart';
 import 'moebel_bild.dart';
 
@@ -122,6 +123,7 @@ class _EinrichtenState extends State<EinrichtenApp> {
           waehlen: _wechseln,
         ),
         WohnwertKarte(wert: Zustand.karte(w['wohnwert'])),
+        if (_adresse.isEmpty) BesuchKarte(recht: '${w['besuch'] ?? ''}'),
         if (z.fehler.isNotEmpty)
           ListTile(
             dense: true,
