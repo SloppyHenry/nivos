@@ -79,7 +79,11 @@ void main() {
       ],
     });
     expect(z.einrichtung.bestand('stuhl_holz'), 1);
-    expect(z.einrichtung.lager.first['name'], 'Stuhl Holz', reason: 'names kept');
+    expect(
+      z.einrichtung.lager.first['name'],
+      'Stuhl Holz',
+      reason: 'names kept',
+    );
     expect(z.wohnung['moebel'], isNotEmpty);
     z.anwenden({
       'typ': 'wohnung_pruefung',
@@ -225,4 +229,59 @@ void main() {
     expect(find.byKey(const Key('shop_suche')), findsOneWidget);
     await beenden(t, nivos);
   });
+
+  testWidgets(
+    'furnish: choose a bought apartment, wall piece goes by auto spot',
+    (t) async {
+      const adr = 'altstadt/haus_a@10,20#2.1';
+      final (ersatz, nivos) = await starten(t);
+      await mitApps(ersatz);
+      await ruhig(t);
+      await oeffnen(t, 'wohnung');
+      ersatz.nachricht(wohnungStand());
+      ersatz.nachricht({
+        'typ': 'wohnungen_liste',
+        'liste': [
+          {'adresse': '', 'name': 'Mein Zuhause', 'einrichtbar': true},
+          {'adresse': adr, 'name': 'Altbau', 'einrichtbar': true},
+          {'adresse': 'x#3.1', 'name': 'Vermietet', 'einrichtbar': false},
+        ],
+      });
+      ersatz.nachricht(
+        katalog(
+          lager: [
+            {...stuhlImLager, 'teil': 'bild_neon', 'montage': 'wand'},
+          ],
+        ),
+      );
+      await ruhig(t);
+      await t.tap(find.byKey(const Key('wohnungen')));
+      await ruhig(t);
+      await t.ensureVisible(find.byKey(const Key('wohnung_$adr')));
+      await ruhig(t);
+      await t.tap(find.byKey(const Key('wohnung_$adr')));
+      await ruhig(t);
+      final holen = ersatz.gesendet.lastWhere(
+        (m) => m['typ'] == 'wohnung_holen',
+      );
+      expect(holen['adresse'], adr);
+      ersatz.nachricht(wohnungStand());
+      await ruhig(t);
+      expect(
+        find.text('Lade Wohnung …'),
+        findsOneWidget,
+        reason: 'home ignored',
+      );
+      ersatz.nachricht({...wohnungStand(), 'adresse': adr});
+      await ruhig(t);
+      await t.ensureVisible(find.byKey(const Key('lager_bild_neon')));
+      await t.tap(find.byKey(const Key('lager_bild_neon')));
+      await ruhig(t);
+      final frage = ersatz.gesendet.lastWhere(
+        (m) => m['typ'] == 'wohnung_pruefen',
+      );
+      expect([frage['adresse'], frage['aktion']['ort']], [adr, 'auto']);
+      await beenden(t, nivos);
+    },
+  );
 }

@@ -31,14 +31,36 @@ class _EinrichtenState extends State<EinrichtenApp> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final n = context.nivos;
-      n.anfragen('wohnung_holen', {'besitzer': ''});
+      _holen();
       n.anfragen('wohnungen_holen');
       n.anfragen('moebel_katalog_holen');
     });
   }
 
-  void _aendern(Map<String, Object?> aktion) =>
-      context.nivos.anfragen('wohnung_aendern', {'aktion': aktion});
+  String get _adresse => context.zustand.einrichtung.adresse;
+
+  void _holen() => context.nivos.anfragen('wohnung_holen', {
+    'besitzer': '',
+    'adresse': _adresse,
+  });
+
+  void _aendern(Map<String, Object?> aktion) => context.nivos.anfragen(
+    'wohnung_aendern',
+    {'aktion': aktion, 'adresse': _adresse},
+  );
+
+  /// Switches to another own home and loads it.
+  void _wechseln(String adresse) {
+    final z = context.zustand;
+    if (adresse == z.einrichtung.adresse) return;
+    setState(() {
+      z.einrichtung.adresse = adresse;
+      z.wohnung = {};
+      _gewaehlt = null;
+      _geist = {};
+    });
+    _holen();
+  }
 
   /// The action the ghost stands for: placing a stored piece or moving a placed one.
   Map<String, Object?> _aktion() => {
@@ -48,13 +70,18 @@ class _EinrichtenState extends State<EinrichtenApp> {
     'z': _geist['z'],
     'rot': _geist['rot'],
     'farbe': _geist['farbe'] ?? 'standard',
+    // Wall pieces go to the nearest wall, small pieces onto the carrier under them.
+    'ort': 'auto',
   };
 
   /// Puts the ghost at a new spot and asks the game whether it fits there.
   void _geistAn(Map<String, dynamic> neu) {
     setState(() => _geist = neu);
     context.zustand.einrichtung.pruefung = {};
-    context.nivos.anfragen('wohnung_pruefen', {'aktion': _aktion()});
+    context.nivos.anfragen('wohnung_pruefen', {
+      'aktion': _aktion(),
+      'adresse': _adresse,
+    });
   }
 
   bool? _ok() {
@@ -67,7 +94,7 @@ class _EinrichtenState extends State<EinrichtenApp> {
   Widget build(BuildContext context) {
     final z = context.zustand;
     final w = z.wohnung;
-    if (w.isEmpty) {
+    if (w.isEmpty && z.einrichtung.adresse.isEmpty) {
       return Center(
         child: Text(
           z.fehler.isNotEmpty ? z.fehler : context.t('Lade Wohnung …'),
@@ -78,17 +105,24 @@ class _EinrichtenState extends State<EinrichtenApp> {
     final stueck = moebel.where((m) => m['uid'] == _gewaehlt).firstOrNull;
     return ListView(
       children: [
-        WohnungWahl(wohnungen: z.einrichtung.wohnungen),
+        WohnungWahl(
+          wohnungen: z.einrichtung.wohnungen,
+          adresse: z.einrichtung.adresse,
+          waehlen: _wechseln,
+        ),
         if (z.fehler.isNotEmpty)
           ListTile(
             dense: true,
             leading: const Icon(Icons.info_outline, color: Neon.pink),
             title: Text(z.fehler),
           ),
-        Padding(
-          padding: const EdgeInsets.all(12),
-          child: AspectRatio(aspectRatio: 1, child: _plan(w)),
-        ),
+        if (w.isEmpty)
+          ListTile(title: Text(context.t('Lade Wohnung …')))
+        else
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: AspectRatio(aspectRatio: 1, child: _plan(w)),
+          ),
         if (_geist.isNotEmpty)
           GeistLeiste(
             geist: _geist,
@@ -205,7 +239,7 @@ class _EinrichtenState extends State<EinrichtenApp> {
 }
 
 /// Bottom row of the storage: pieces to drag onto the plan (or tap to put them in the middle).
-/// Wall pieces hang on the walls in the game only. Empty: a way to the shop.
+/// Wall pieces go to the wall nearest to where they are put. Empty: a way to the shop.
 class LagerLeiste extends StatelessWidget {
   const LagerLeiste({
     super.key,
@@ -259,12 +293,6 @@ class LagerLeiste extends StatelessWidget {
       ],
     );
     final inhalt = Padding(padding: const EdgeInsets.all(4), child: bild);
-    if (wand) {
-      return Tooltip(
-        message: context.t('Wandteile hängst du im Spiel auf'),
-        child: Opacity(opacity: 0.5, child: inhalt),
-      );
-    }
     return Draggable<Map<String, dynamic>>(
       key: Key('lager_${p['teil']}'),
       data: p,

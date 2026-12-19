@@ -7,17 +7,30 @@ import 'moebel_bild.dart';
 
 /// Which apartment is furnished: the home is; bought apartments are listed with a note.
 class WohnungWahl extends StatelessWidget {
-  const WohnungWahl({super.key, required this.wohnungen});
+  const WohnungWahl({
+    super.key,
+    required this.wohnungen,
+    required this.adresse,
+    required this.waehlen,
+  });
 
   final List<Map<String, dynamic>> wohnungen;
+
+  /// The chosen home (`''` = where one lives).
+  final String adresse;
+  final void Function(String adresse) waehlen;
 
   @override
   Widget build(BuildContext context) {
     if (wohnungen.length < 2) return const SizedBox.shrink();
+    final jetzt = wohnungen.firstWhere(
+      (w) => '${w['adresse']}' == adresse,
+      orElse: () => wohnungen.first,
+    );
     return ExpansionTile(
       key: const Key('wohnungen'),
       leading: const Icon(Icons.home, color: Neon.gruen),
-      title: Text(context.t('${wohnungen.first['name']}')),
+      title: Text(context.t('${jetzt['name']}')),
       subtitle: Text('${wohnungen.length} ${context.t('Wohnungen')}'),
       children: [
         for (final w in wohnungen)
@@ -25,13 +38,21 @@ class WohnungWahl extends StatelessWidget {
             key: Key('wohnung_${w['adresse']}'),
             dense: true,
             enabled: w['einrichtbar'] == true,
+            selected: '${w['adresse']}' == adresse,
             leading: Icon(
-              w['einrichtbar'] == true ? Icons.check : Icons.lock_outline,
+              w['einrichtbar'] == true
+                  ? Icons.chair_outlined
+                  : Icons.lock_outline,
             ),
             title: Text(context.t('${w['name']}')),
             subtitle: w['einrichtbar'] == true
                 ? null
-                : Text(context.t('Einrichten geht dort, wo du wohnst')),
+                : Text(
+                    context.t('Vermietet: erst bei Eigenbedarf einrichtbar'),
+                  ),
+            onTap: w['einrichtbar'] == true
+                ? () => waehlen('${w['adresse']}')
+                : null,
           ),
       ],
     );

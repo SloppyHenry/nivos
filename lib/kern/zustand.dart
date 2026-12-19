@@ -150,7 +150,10 @@ class Zustand {
         navi = r['punkte'] is List ? r : {};
         angekommen = r['angekommen'] == 1 ? karte(r['ziel']) : {};
       case 'wohnung_stand':
-        wohnung = karte(n['stand']);
+        // Only the home the furnishing app has chosen (`adresse`, '' = where one lives).
+        if ('${n['adresse'] ?? ''}' == einrichtung.adresse) {
+          wohnung = karte(n['stand']);
+        }
       case 'immobilien':
         if ('${n['haus']}'.isEmpty) {
           immobilien = liste(n['liste']);

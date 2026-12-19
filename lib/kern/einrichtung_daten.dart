@@ -13,6 +13,9 @@ class EinrichtungDaten {
   /// The own apartments `[{adresse, name, typ, stand, einrichtbar}]` (`wohnungen_liste`).
   List<Map<String, dynamic>> wohnungen = [];
 
+  /// The home being furnished: `''` the one the player lives in, else a bought apartment.
+  String adresse = '';
+
   /// Answer to the last `wohnung_pruefen`: `{fehler, kosten, erstattung}`.
   Map<String, dynamic> pruefung = {};
 
