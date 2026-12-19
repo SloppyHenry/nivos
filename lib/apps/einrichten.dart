@@ -34,6 +34,7 @@ class _EinrichtenState extends State<EinrichtenApp> {
       _holen();
       n.anfragen('wohnungen_holen');
       n.anfragen('moebel_katalog_holen');
+      n.anfragen('musik_katalog_holen');
     });
   }
 
@@ -48,6 +49,15 @@ class _EinrichtenState extends State<EinrichtenApp> {
     'wohnung_aendern',
     {'aktion': aktion, 'adresse': _adresse},
   );
+
+  /// Switches a lamp, TV or radio of the home (works from anywhere for the owner).
+  void _nutzen(String uid, {String sender = ''}) =>
+      context.nivos.anfragen('moebel_nutzen', {
+        'besitzer': '',
+        'uid': uid,
+        'adresse': _adresse,
+        if (sender.isNotEmpty) 'sender': sender,
+      });
 
   /// Switches to another own home and loads it.
   void _wechseln(String adresse) {
@@ -159,6 +169,15 @@ class _EinrichtenState extends State<EinrichtenApp> {
               _aendern({'art': 'entfernen', 'uid': stueck['uid']});
               setState(() => _gewaehlt = null);
             },
+            an: (w['an'] as List? ?? const []).contains(stueck['uid']),
+            schalten:
+                const [
+                  'lampe',
+                  'radio',
+                  'fernseher',
+                ].contains(stueck['nutzung'])
+                ? () => _nutzen('${stueck['uid']}')
+                : null,
           )
         else
           ListTile(
@@ -167,6 +186,12 @@ class _EinrichtenState extends State<EinrichtenApp> {
               '${moebel.length} ${context.t('Möbel')} · '
               '${context.t('Tippe eins an oder zieh eins aus dem Lager')}',
             ),
+          ),
+        if (moebel.any((m) => m['nutzung'] == 'radio'))
+          SenderWahl(
+            sender: z.musikSender,
+            aktuell: '${w['sender'] ?? ''}',
+            waehlen: (id) => _nutzen('', sender: id),
           ),
         LagerLeiste(
           lager: z.einrichtung.lager,

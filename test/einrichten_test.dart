@@ -284,4 +284,28 @@ void main() {
       await beenden(t, nivos);
     },
   );
+
+  testWidgets('furnish: switch a lamp from the phone', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    await mitApps(ersatz);
+    await ruhig(t);
+    await oeffnen(t, 'wohnung');
+    final stand = wohnungStand();
+    final moebel = Zustand.liste(stand['stand']['moebel']);
+    moebel.first['nutzung'] = 'lampe';
+    ersatz.nachricht({
+      ...stand,
+      'stand': {...stand['stand'], 'moebel': moebel, 'an': <String>[]},
+    });
+    ersatz.nachricht(katalog());
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('grundriss')));
+    await ruhig(t);
+    await t.ensureVisible(find.byKey(const Key('stueck_schalten')));
+    await t.tap(find.byKey(const Key('stueck_schalten')));
+    await ruhig(t);
+    final n = ersatz.gesendet.lastWhere((m) => m['typ'] == 'moebel_nutzen');
+    expect([n['uid'], n['besitzer']], [moebel.first['uid'], '']);
+    await beenden(t, nivos);
+  });
 }

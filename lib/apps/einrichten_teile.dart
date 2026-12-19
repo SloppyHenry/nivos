@@ -152,6 +152,8 @@ class StueckLeiste extends StatelessWidget {
     required this.drehen,
     required this.einlagern,
     required this.verkaufen,
+    this.an = false,
+    this.schalten,
   });
 
   final Map<String, dynamic> stueck;
@@ -159,6 +161,10 @@ class StueckLeiste extends StatelessWidget {
   final VoidCallback drehen;
   final VoidCallback einlagern;
   final VoidCallback verkaufen;
+
+  /// Lamps, TVs and radios: switched on, and the switch (null for other pieces).
+  final bool an;
+  final VoidCallback? schalten;
 
   @override
   Widget build(BuildContext context) {
@@ -178,6 +184,13 @@ class StueckLeiste extends StatelessWidget {
           Wrap(
             spacing: 6,
             children: [
+              if (schalten != null)
+                FilledButton.icon(
+                  key: const Key('stueck_schalten'),
+                  onPressed: schalten,
+                  icon: Icon(an ? Icons.power_settings_new : Icons.power),
+                  label: Text(context.t(an ? 'Ausschalten' : 'Einschalten')),
+                ),
               if (boden)
                 OutlinedButton.icon(
                   key: const Key('stueck_verschieben'),
@@ -246,6 +259,40 @@ class FlaechenWahl extends StatelessWidget {
                 : () => aendern({'art': 'oberflaeche', 'oberflaeche': o['id']}),
           ),
       ],
+    );
+  }
+}
+
+/// The station the radios of the home play; shown while a radio is in the room.
+class SenderWahl extends StatelessWidget {
+  const SenderWahl({
+    super.key,
+    required this.sender,
+    required this.aktuell,
+    required this.waehlen,
+  });
+
+  /// Stations of the music catalog `[{id, name}]`.
+  final List<Map<String, dynamic>> sender;
+  final String aktuell;
+  final void Function(String id) waehlen;
+
+  @override
+  Widget build(BuildContext context) {
+    if (sender.isEmpty) return const SizedBox.shrink();
+    return ListTile(
+      key: const Key('sender_wahl'),
+      leading: const Icon(Icons.radio, color: Neon.pink),
+      title: Text(context.t('Radio in der Wohnung')),
+      trailing: DropdownButton<String>(
+        value: sender.any((s) => s['id'] == aktuell) ? aktuell : null,
+        hint: Text(context.t('Sender')),
+        onChanged: (id) => id == null ? null : waehlen(id),
+        items: [
+          for (final s in sender)
+            DropdownMenuItem(value: '${s['id']}', child: Text('${s['name']}')),
+        ],
+      ),
     );
   }
 }
