@@ -110,6 +110,13 @@ Map<String, dynamic> leben({Map<String, dynamic>? schicht}) => {
       'rolle': 'tierarzt',
     },
     {'id': 'k2', 'art': 'spieler', 'name': 'Ben', 'online': true},
+    {
+      'id': 'bew:7',
+      'art': 'bewohner',
+      'name': 'Eva Lang',
+      'rolle': 'Bewohner · freundlich',
+      'beziehung': 35,
+    },
   ],
   'handys': [
     {'id': 'start', 'modell': 'tasten', 'farbe': '#3a3f4b'},
