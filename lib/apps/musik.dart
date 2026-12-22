@@ -199,7 +199,8 @@ class _JetztLaeuft extends StatelessWidget {
     final m = z.musik;
     final t = Zustand.karte(m['laeuft']);
     final radio = m['modus'] == 'radio';
-    final spielt = m['spielt'] == true;
+    // Running but not heard (on foot without headphones): offer to play, which puts them on.
+    final spielt = z.musikKlingt;
     final dauer = Zustand.zahl(t['dauer_ms']);
     final pos = z.musikPosition(DateTime.now());
     final sender = z.musikSender.firstWhere(
