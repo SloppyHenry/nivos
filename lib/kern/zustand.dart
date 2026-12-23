@@ -71,6 +71,12 @@ class Zustand {
   Map<String, dynamic> musik = {};
   DateTime? musikEmpfangen;
 
+  /// Whether the music can be heard: running, and on the PC also `hoerbar` (in a vehicle, at
+  /// home or with headphones on). Servers that don't send `hoerbar` count as heard.
+  bool get musikKlingt =>
+      musik['spielt'] == true &&
+      (musik['ausgabe'] == 'handy' || musik['hoerbar'] != false);
+
   /// Stations and tracks (`musik_katalog`), empty until asked for.
   Map<String, dynamic> musikKatalog = {};
 

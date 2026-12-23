@@ -55,6 +55,7 @@ Map<String, dynamic> stand({
   String titel = 'a1',
   bool spielt = true,
   String ausgabe = 'pc',
+  bool? hoerbar,
   List<String> favoriten = const [],
 }) => {
   'typ': 'musik_stand',
@@ -64,6 +65,7 @@ Map<String, dynamic> stand({
     'titel': titel,
     'spielt': spielt,
     'ausgabe': ausgabe,
+    'hoerbar': ?hoerbar,
     'lautstaerke': 80,
     'zufall': false,
     'favoriten': favoriten,
@@ -190,6 +192,38 @@ void main() {
     z.anwenden(stand(ausgabe: 'pc'));
     w.abgleichen(z);
     expect([w.hier, w.url], [false, '']);
+  });
+
+  test('music counts as heard only where it sounds', () {
+    bool klingt(Map<String, dynamic> n) => (Zustand()..anwenden(n)).musikKlingt;
+    expect(klingt(stand()), isTrue, reason: 'older server without hoerbar');
+    expect(klingt(stand(hoerbar: true)), isTrue);
+    expect(klingt(stand(hoerbar: false)), isFalse);
+    expect(klingt(stand(ausgabe: 'handy', hoerbar: false)), isTrue);
+    expect(klingt(stand(spielt: false)), isFalse);
+  });
+
+  testWidgets('on foot without headphones the first tap plays', (t) async {
+    final (ersatz, nivos) = await starten(t);
+    ersatz.nachricht({
+      'typ': 'handy_geaendert',
+      'handy': handy({
+        'installiert': ['einstellungen', 'status', 'store', 'musik'],
+      }),
+    });
+    ersatz.nachricht(stand(hoerbar: false));
+    await ruhig(t);
+    await oeffnen(t, 'musik');
+    ersatz.nachricht(katalog());
+    await ruhig(t);
+    final knopf = find.byKey(const Key('musik_spielen'));
+    await t.tap(knopf);
+    expect(ersatz.gesendet.last['aenderung'], {'aktion': 'spielen'});
+    ersatz.nachricht(stand(hoerbar: true));
+    await ruhig(t);
+    await t.tap(knopf);
+    expect(ersatz.gesendet.last['aenderung'], {'aktion': 'pause'});
+    await beenden(t, nivos);
   });
 
   testWidgets('music app: tune in, library, favourite, play on the phone', (
