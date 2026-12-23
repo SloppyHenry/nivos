@@ -34,7 +34,7 @@ class SammlungKarte extends StatelessWidget {
             ),
             title: Text('${o['name']}'),
             subtitle: Text(
-              '${o['preis']} CR (${context.t('statt')} ${o['normal']})',
+              '${context.geld(Zustand.zahl(o['preis']))} (${context.t('statt')} ${o['normal']})',
             ),
             trailing: FilledButton.tonal(
               key: Key('tageskauf_${o['teil']}'),

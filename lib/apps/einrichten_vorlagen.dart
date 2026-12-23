@@ -46,7 +46,9 @@ class VorlagenKarte extends StatelessWidget {
             dense: true,
             leading: const Icon(Icons.style_outlined),
             title: Text('${p['name']}'),
-            subtitle: Text('${p['preis']} CR · ${context.t('Stil-Paket')}'),
+            subtitle: Text(
+              '${context.geld(Zustand.zahl(p['preis']))} · ${context.t('Stil-Paket')}',
+            ),
             trailing: Wrap(
               spacing: 4,
               children: [
@@ -140,7 +142,7 @@ class VorlagenKarte extends StatelessWidget {
       subtitle: Text(
         [
           if (fehlt.isNotEmpty)
-            '${context.t('Fehlt')} (${b['fehlend_preis']} CR): ${fehlt.join(', ')}',
+            '${context.t('Fehlt')} (${context.geld(Zustand.zahl(b['fehlend_preis']))}): ${fehlt.join(', ')}',
           if (passt.isNotEmpty) '${context.t('Passt nicht')}: $passt',
         ].join('\n'),
       ),

@@ -121,7 +121,7 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('menge_mehr')));
     await ruhig(t);
-    expect(find.text('120 CR'), findsOneWidget);
+    expect(find.text('120 Gelt'), findsOneWidget);
     await t.tap(find.byKey(const Key('kaufen')));
     await t.pumpAndSettle();
     final kauf = ersatz.gesendet.last;
@@ -359,7 +359,7 @@ void main() {
     await t.tap(find.byKey(const Key('wohnwert')));
     await ruhig(t);
     expect(find.text('Es fehlt eine Lampe'), findsOneWidget);
-    expect(find.text('150 CR'), findsOneWidget);
+    expect(find.text('150 Gelt'), findsOneWidget);
     await beenden(t, nivos);
   });
 

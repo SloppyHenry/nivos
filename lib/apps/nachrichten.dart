@@ -101,7 +101,11 @@ class _GespraechState extends State<Gespraech> {
       n.anfragen('post_gelesen', {'mit': mit});
     }
     final lauf = z.nachrichten.where((m) => m['mit'] == mit).toList();
-    final antwortbar = mit != 'system' && !mit.startsWith('npc:');
+    final antwortbar =
+        mit != 'system' &&
+        mit != 'markt' &&
+        !mit.startsWith('npc:') &&
+        !mit.startsWith('bew:');
     final farben = Theme.of(context).colorScheme;
     return Column(
       children: [

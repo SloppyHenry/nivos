@@ -89,7 +89,7 @@ class GeistLeiste extends StatelessWidget {
         ? (geist['uid'] != null
               ? context.t('Passt hier')
               : kosten > 0
-              ? '${context.t('Passt hier')} · $kosten CR'
+              ? '${context.t('Passt hier')} · ${context.geld(kosten)}'
               : '${context.t('Passt hier')} · ${context.t('aus dem Lager')}')
         : grund;
     return Card(
@@ -178,7 +178,7 @@ class StueckLeiste extends StatelessWidget {
             leading: MoebelBild('${stueck['teil']}', groesse: 44),
             title: Text('${stueck['name']}'),
             subtitle: Text(
-              '${context.t('Verkauf')}: ${Zustand.zahl(stueck['erloes'])} CR',
+              '${context.t('Verkauf')}: ${context.geld(Zustand.zahl(stueck['erloes']))}',
             ),
           ),
           Wrap(
@@ -253,7 +253,7 @@ class FlaechenWahl extends StatelessWidget {
             title: Text('${o['name']}'),
             trailing: o['id'] == id
                 ? const Icon(Icons.check, color: Neon.gruen)
-                : Text('${Zustand.zahl(o['preis'])} CR'),
+                : Text('${context.geld(Zustand.zahl(o['preis']))}'),
             onTap: o['id'] == id
                 ? null
                 : () => aendern({'art': 'oberflaeche', 'oberflaeche': o['id']}),

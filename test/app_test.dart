@@ -305,4 +305,29 @@ void main() {
     expect(ersatz.gesendet.last['aenderung'], {'profilbild': 'lachen'});
     await beenden(t, nivos);
   });
+
+  testWidgets('messages of residents and the market have no reply field', (
+    t,
+  ) async {
+    final (ersatz, nivos) = await starten(t);
+    for (final (i, mit) in ['bew:7', 'markt'].indexed) {
+      ersatz.nachricht({
+        'typ': 'nachricht_neu',
+        'nachricht': {
+          'id': 90 + i,
+          'von': mit,
+          'mit': mit,
+          'name': 'Name $i',
+          'text': 'Hallo',
+        },
+      });
+    }
+    await ruhig(t);
+    await oeffnen(t, 'nachrichten');
+    await t.tap(find.byKey(const Key('chat_bew:7')));
+    await ruhig(t);
+    expect(find.text('Hallo'), findsWidgets);
+    expect(find.byKey(const Key('text')), findsNothing);
+    await beenden(t, nivos);
+  });
 }

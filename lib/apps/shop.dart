@@ -177,7 +177,7 @@ class _ShopState extends State<ShopApp> {
             title: Text('${p['name'] ?? p['teil']}'),
             subtitle: Text(
               '×${Zustand.zahl(p['anzahl'])} · ${context.t('Verkauf')}: '
-              '${Zustand.zahl(p['erloes'])} CR',
+              '${context.geld(Zustand.zahl(p['erloes']))}',
             ),
             trailing: FilledButton.tonal(
               key: Key('lager_verkaufen_${p['teil']}'),
@@ -236,8 +236,8 @@ class _Karte extends StatelessWidget {
             const Spacer(),
             Text(
               bestand > 0
-                  ? '${Zustand.zahl(angebot['preis'])} CR · ×$bestand'
-                  : '${Zustand.zahl(angebot['preis'])} CR',
+                  ? '${context.geld(Zustand.zahl(angebot['preis']))} · ×$bestand'
+                  : '${context.geld(Zustand.zahl(angebot['preis']))}',
               style: TextStyle(
                 fontFamily: Schrift.mono,
                 fontSize: 11,
@@ -328,7 +328,7 @@ class _KaufBlattState extends State<KaufBlatt> {
                 ),
                 const Spacer(),
                 Text(
-                  '$summe CR',
+                  '${context.geld(summe)}',
                   style: const TextStyle(fontFamily: Schrift.mono),
                 ),
               ],

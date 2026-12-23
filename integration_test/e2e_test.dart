@@ -77,7 +77,7 @@ void main() {
     await warte(
       tester,
       'money',
-      () => text(tester, 'geld').startsWith('200 CR'),
+      () => text(tester, 'geld').startsWith('200 Gelt'),
     );
     expect(text(tester, 'schicht'), 'Keine');
     debugPrint('E2E APP bereit');
