@@ -67,7 +67,7 @@ class WohnwertKarte extends StatelessWidget {
             value: z['erreicht'] == true,
             onChanged: null,
             title: Text(context.t('${z['name']}')),
-            secondary: Text('${context.geld(Zustand.zahl(z['belohnung']))}'),
+            secondary: Text(context.geld(Zustand.zahl(z['belohnung']))),
           ),
       ],
     );

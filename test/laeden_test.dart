@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nivos/apps/laeden.dart' show ladenSymbol;
 import 'package:nivos/kern/zustand.dart';
 
 import 'app_test.dart' show beenden, oeffnen, ruhig, starten;
@@ -208,6 +209,36 @@ void main() {
       ['navi_ziel', 200.0, 200.0, 'Modeladen'],
     );
     expect(find.byKey(const Key('laeden_liste')), findsNothing);
+    await beenden(t, nivos);
+  });
+
+  testWidgets('navi: bars, clubs and dive shops have their own filter', (
+    t,
+  ) async {
+    final (ersatz, nivos) = await starten(t);
+    await imNavi(t, ersatz);
+    final antwort = laedenAntwort(
+      anfrageId: holen(ersatz)['anfrage_id'] as int,
+    );
+    final laeden = antwort['laeden'] as Map<String, dynamic>;
+    final orte = [...laeden['orte'] as List];
+    laeden['orte'] = [
+      ...orte,
+      for (final art in ['bar', 'club', 'tauchen'])
+        {...orte[0] as Map<String, dynamic>, 'id': '$art@1_1', 'art': art},
+    ];
+    ersatz.nachricht(antwort);
+    await ruhig(t);
+    await t.tap(find.byKey(const Key('navi_laeden')));
+    await t.pumpAndSettle();
+    for (final art in ['bar', 'club', 'tauchen']) {
+      final filter = find.byKey(Key('laeden_filter_$art'));
+      await t.ensureVisible(filter);
+      await t.tap(filter);
+      await t.pumpAndSettle();
+      expect(find.byKey(const Key('laden_ramen@12_-40')), findsNothing);
+      expect(ladenSymbol(art), isNot(Icons.storefront));
+    }
     await beenden(t, nivos);
   });
 

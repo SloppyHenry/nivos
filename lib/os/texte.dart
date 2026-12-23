@@ -330,6 +330,7 @@ const _en = {
   'Platten': 'Records',
   'Friseur': 'Hairdresser',
   'Tierbedarf': 'Pet shop',
+  'Tauchladen': 'Dive shop',
   'Automat': 'Vending machine',
   'geöffnet': 'open',
   'geschlossen': 'closed',

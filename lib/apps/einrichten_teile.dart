@@ -253,7 +253,7 @@ class FlaechenWahl extends StatelessWidget {
             title: Text('${o['name']}'),
             trailing: o['id'] == id
                 ? const Icon(Icons.check, color: Neon.gruen)
-                : Text('${context.geld(Zustand.zahl(o['preis']))}'),
+                : Text(context.geld(Zustand.zahl(o['preis']))),
             onTap: o['id'] == id
                 ? null
                 : () => aendern({'art': 'oberflaeche', 'oberflaeche': o['id']}),

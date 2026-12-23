@@ -13,6 +13,9 @@ const ladenArten = <String, (String, IconData)>{
   'schallplatten': ('Platten', Icons.album),
   'friseur': ('Friseur', Icons.content_cut),
   'tierbedarf': ('Tierbedarf', Icons.pets),
+  'bar': ('Bar', Icons.sports_bar),
+  'club': ('Club', Icons.nightlife),
+  'tauchen': ('Tauchladen', Icons.scuba_diving),
   'automat': ('Automat', Icons.local_drink),
 };
 
@@ -257,6 +260,7 @@ class _LaedenState extends State<LaedenAnsicht> {
     'kleidung' => Icons.checkroom,
     'platte' => Icons.album,
     'friseur' => Icons.content_cut,
+    'verzehr' => Icons.local_bar,
     _ => Icons.shopping_bag_outlined,
   };
 }

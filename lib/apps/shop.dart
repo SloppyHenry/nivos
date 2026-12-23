@@ -237,7 +237,7 @@ class _Karte extends StatelessWidget {
             Text(
               bestand > 0
                   ? '${context.geld(Zustand.zahl(angebot['preis']))} · ×$bestand'
-                  : '${context.geld(Zustand.zahl(angebot['preis']))}',
+                  : context.geld(Zustand.zahl(angebot['preis'])),
               style: TextStyle(
                 fontFamily: Schrift.mono,
                 fontSize: 11,
@@ -328,7 +328,7 @@ class _KaufBlattState extends State<KaufBlatt> {
                 ),
                 const Spacer(),
                 Text(
-                  '${context.geld(summe)}',
+                  context.geld(summe),
                   style: const TextStyle(fontFamily: Schrift.mono),
                 ),
               ],
