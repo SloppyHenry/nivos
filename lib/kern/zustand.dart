@@ -77,6 +77,13 @@ class Zustand {
       musik['spielt'] == true &&
       (musik['ausgabe'] == 'handy' || musik['hoerbar'] != false);
 
+  /// The cinema hall the character sits in (`kino_stand`): `saal`, `film`, `position_ms` at
+  /// [kinoEmpfangen], `laeuft`, `liste`, `leute` …; empty outside.
+  Map<String, dynamic> kino = {};
+  DateTime? kinoEmpfangen;
+
+  bool get imKino => '${kino['saal'] ?? ''}'.isNotEmpty;
+
   /// Stations and tracks (`musik_katalog`), empty until asked for.
   Map<String, dynamic> musikKatalog = {};
 
@@ -194,6 +201,10 @@ class Zustand {
         _musik(karte(n['musik']));
       case 'musik_katalog':
         musikKatalog = karte(n['katalog']);
+      case 'kino_stand':
+        kino = karte(n['kino']);
+        kinoEmpfangen = DateTime.now();
+        fehlerZu.remove('kino_holen');
       case 'taxi_preis':
         taxiAngebot = karte(n['angebot']);
       case 'taxi_los':
@@ -235,6 +246,17 @@ class Zustand {
     if (musik['spielt'] != true || seit == null) return pos;
     final dauer = zahl(karte(musik['laeuft'])['dauer_ms']);
     final p = pos + jetzt.difference(seit).inMilliseconds;
+    return dauer > 0 && p > dauer ? dauer : p;
+  }
+
+  /// Position of the running film in ms by this device's clock.
+  int kinoPosition(DateTime jetzt) {
+    final pos = zahl(kino['position_ms']);
+    final seit = kinoEmpfangen;
+    if (kino['laeuft'] != true || seit == null) return pos;
+    final dauer = zahl(karte(kino['film'])['dauer_ms']);
+    final um = jetzt.difference(seit).inMilliseconds;
+    final p = pos + (um < 0 ? 0 : um);
     return dauer > 0 && p > dauer ? dauer : p;
   }
 

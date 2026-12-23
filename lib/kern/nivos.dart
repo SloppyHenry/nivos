@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import '../os/texte.dart' show uebersetzen;
 import '../os/umgebung.dart' show geldText;
 
 import 'anmeldung.dart';
+import 'geteilt.dart';
 import 'leitung.dart';
 import 'musik_wiedergabe.dart';
 import 'tresor.dart';
@@ -281,6 +283,41 @@ class Nivos extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A shared video waiting for "show now" or "add to playlist" in the cinema app.
+  GeteiltesVideo? geteilt;
+
+  /// Takes over a shared text and opens the cinema app; false without a YouTube link.
+  bool teilen(String text, [String betreff = '']) {
+    final video = GeteiltesVideo.aus(text, betreff);
+    if (video == null) return false;
+    geteilt = video;
+    appWunsch = 'kino';
+    _geteiltPruefen();
+    notifyListeners();
+    return true;
+  }
+
+  void geteiltWeg() {
+    geteilt = null;
+    notifyListeners();
+  }
+
+  /// Older servers have no cinema: says so instead of waiting for it.
+  void _geteiltPruefen() {
+    final da = zustand.installiert;
+    if (geteilt == null || da.isEmpty || da.contains('kino')) return;
+    geteilt = null;
+    appWunsch = null;
+    const text = 'Dieser Server hat kein Kino.';
+    final sprache = '${zustand.handy['sprache'] ?? 'de'}';
+    banner = Meldung(
+      'kino',
+      uebersetzen(sprache, 'Kino'),
+      uebersetzen(sprache, text),
+      jetzt(),
+    );
+  }
+
   void bannerWeg() {
     banner = null;
     notifyListeners();
@@ -367,6 +404,7 @@ class Nivos extends ChangeNotifier {
           final n = Zustand.karte(e['nachricht']);
           _benachrichtigen(n);
           if (zustand.anwenden(n)) notifyListeners();
+          if (n['typ'] == 'zustand') _geteiltPruefen();
           if (n['typ'] == 'musik_stand' || n['typ'] == 'zustand') {
             musik.abgleichen(zustand);
           }

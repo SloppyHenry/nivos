@@ -1,0 +1,35 @@
+/// English texts of the cinema app.
+const enKino = {
+  'Kino': 'Cinema',
+  'kino_hilfe':
+      'Sit down in a cinema hall in the game. Then you can share a YouTube video here; '
+      'everybody in the hall sees it at the same time.',
+  'Dieser Server hat kein Kino.': 'This server has no cinema.',
+  'Das ist kein YouTube-Link.': 'This is not a YouTube link.',
+  'YouTube-Link einfügen': 'Paste a YouTube link',
+  'Geteiltes Video': 'Shared video',
+  'Jetzt zeigen': 'Show now',
+  'An die Playlist': 'Add to playlist',
+  'Verwerfen': 'Discard',
+  'Es läuft kein Film.': 'No film is running.',
+  'Teile ein Video aus der YouTube-App oder füge einen Link ein.':
+      'Share a video from the YouTube app or paste a link.',
+  'Playlist': 'Playlist',
+  'Playlist leeren': 'Clear playlist',
+  'von': 'from',
+  'Nur der Gastgeber steuert.': 'Only the host is in control.',
+  'Im Saal': 'In the hall',
+  'Gastgeber': 'Host',
+  'Zum Gastgeber machen': 'Make host',
+  'Alle dürfen steuern': 'Everyone may control',
+  'Privater Saal': 'Private hall',
+  'Neue Gäste brauchen eine Einladung.': 'New guests need an invitation.',
+  'Einladen': 'Invite',
+  'Eingeladen': 'Invited',
+  'Saal 1 · Max': 'Hall 1 · Max',
+  'Saal 2': 'Hall 2',
+  'Saal 3 · Pärchen': 'Hall 3 · Couples',
+  'Saal 4 · Luxus': 'Hall 4 · Luxury',
+  'Saal 5 · Liegen': 'Hall 5 · Loungers',
+  'Autokino': 'Drive-in cinema',
+};

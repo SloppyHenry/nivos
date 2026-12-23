@@ -13,6 +13,7 @@ import 'package:nivos/kern/nivos.dart';
 import 'package:nivos/kern/tresor.dart';
 
 import 'hilfe/ersatz.dart';
+import 'kino_test.dart' show mitKino, saal;
 import 'haustier_test.dart' show haustierStand, tier;
 import 'laeden_test.dart' show laedenAntwort;
 import 'musik_test.dart' show katalogBild, standBild;
@@ -291,6 +292,13 @@ void main() {
     ersatz.nachricht(standBild(liste: true));
     await ruhig();
     await bild('16_musik_mediathek');
+    await tippen('zurueck');
+    mitKino(ersatz);
+    ersatz.nachricht(saal(liste: 2));
+    await ruhig();
+    nivos.teilen('https://youtu.be/aqz-KE-bpKQ', 'Big Buck Bunny');
+    await ruhig();
+    await bild('18_kino');
     await t.pumpWidget(const SizedBox());
     nivos.dispose();
   });

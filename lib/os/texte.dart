@@ -1,4 +1,5 @@
 import 'texte_einrichten.dart';
+import 'texte_kino.dart';
 
 /// Interface texts. German is the original; English falls back to it.
 const _de = {
@@ -22,6 +23,9 @@ const _de = {
   'system_hilfe':
       'Systemapps gehören zu NivOS und lassen sich nicht entfernen.',
   'tier_adoptieren_hilfe': 'Tiere adoptierst du im Spiel: im Tierbedarf-Laden oder bei dir in der Wohnung. Danach kannst du sie hier füttern, umbenennen und mitnehmen.',
+  'kino_hilfe':
+      'Setz dich im Spiel in einen Kinosaal. Dann kannst du hier ein YouTube-Video teilen, '
+      'und alle im Saal sehen es gleichzeitig.',
   'abschleppen_frage': 'Der Abschleppdienst bringt dein abgestelltes Auto an den Straßenrand nahe deiner Wohnung. Das kostet 25 Gelt Bargeld.',
 };
 
@@ -345,5 +349,5 @@ const _en = {
 };
 
 String uebersetzen(String sprache, String text) => sprache == 'en'
-    ? _en[text] ?? enEinrichten[text] ?? text
+    ? _en[text] ?? enEinrichten[text] ?? enKino[text] ?? text
     : _de[text] ?? text;

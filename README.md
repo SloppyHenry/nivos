@@ -50,3 +50,11 @@ charging stations nearest to the car, starts charging where it stands and guides
 route, and sets a goal by tapping the map or a shortcut. The server computes the route and shows it
 in the game too. Charging progress between server messages is estimated from the tariff (display
 only).
+
+## Cinema
+
+**Kino** controls the cinema hall the character sits in (docs/concepts/KINO.md in the game
+repository): play, pause, jump, order the playlist, share control, invite into a private hall. On
+Android the YouTube app offers NivOS under "Share" (`MainActivity.kt`, `lib/kern/geteilt.dart`);
+elsewhere the link is pasted. The video itself runs in the game only. A server without cinemas
+does not list the app; a shared link then gets a short notice.

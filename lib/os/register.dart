@@ -7,6 +7,7 @@ import '../apps/extras.dart';
 import '../apps/haustier.dart';
 import '../apps/jobs.dart';
 import '../apps/kamera.dart';
+import '../apps/kino.dart';
 import '../apps/kontakte.dart';
 import '../apps/laden.dart';
 import '../apps/musik.dart';
@@ -72,6 +73,12 @@ final Map<String, AppEintrag> apps = {
     Icons.headphones,
     Neon.fensterWarm,
     () => const MusikApp(),
+  ),
+  'kino': AppEintrag(
+    'Kino',
+    Icons.movie,
+    Neon.pink,
+    () => const KinoApp(),
   ),
   'jobs': AppEintrag('Jobs', Icons.work, Neon.gelb, () => const JobsApp()),
   'auftraege': AppEintrag(
